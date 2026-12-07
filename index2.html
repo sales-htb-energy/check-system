@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>条件表チェックシステム｜Japan電力（事業改善部・営業部 分担版）</title>
+<style>
+:root{--navy:#1E2761;--navy-deep:#141B47;--soft:#F4F6FB;--gold:#B8860B;--gold-l:#D4AF37;--ink:#22284A;--gray:#6B7080;--line:#E1E5F0;--white:#fff;--ng:#C0392B;--ng-bg:#FDECEA;--warn:#B8560F;--warn-bg:#FFF1DE;--ok:#1E7B4D;--ok-bg:#E8F5EC;--man:#1E4FA3;--man-bg:#E8EFFB;--na:#6B7080;--na-bg:#EEF0F5}
+*{box-sizing:border-box}html,body{margin:0;padding:0;background:var(--soft);color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;-webkit-font-smoothing:antialiased;font-size:14px;line-height:1.7}
+.app{max-width:1120px;margin:0 auto;min-height:100vh;background:var(--white);box-shadow:0 0 40px rgba(30,39,97,.08);display:flex;flex-direction:column}
+header.top{background:linear-gradient(135deg,var(--navy),var(--navy-deep));color:#fff;padding:22px 30px 18px;position:relative;overflow:hidden}
+header.top::after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:rgba(212,175,55,.10)}
+header.top .kicker{font-size:12px;letter-spacing:.14em;color:var(--gold-l);font-weight:700;margin-bottom:6px;position:relative}
+header.top h1{margin:0;font-size:21px;font-weight:700;line-height:1.45;position:relative}
+header.top .stat{margin-top:8px;font-size:12px;color:#C7CEEB;position:relative}
+.tabs{display:flex;gap:6px;padding:14px 30px 0;background:var(--soft);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tab{border:1.5px solid var(--line);border-bottom:none;background:#fff;border-radius:10px 10px 0 0;padding:9px 18px;font:inherit;font-weight:700;color:var(--gray);cursor:pointer;display:flex;gap:8px;align-items:center}
+.tab.on{color:var(--navy);border-color:var(--navy);background:#fff;box-shadow:0 -3px 0 var(--gold-l) inset}
+.tab .n{background:var(--navy);color:#fff;border-radius:9px;font-size:11px;padding:0 7px}
+main{flex:1;padding:22px 30px 40px}
+h2.t{font-size:18px;color:var(--navy);margin:0 0 4px}h3{font-size:15px;color:var(--navy);margin:0 0 8px}
+p.lead{color:var(--gray);font-size:13px;margin:0 0 16px;line-height:1.8}
+.stepper{display:flex;gap:0;margin:0 0 20px;padding:0;list-style:none;counter-reset:s}
+.stepper li{flex:1;position:relative;text-align:center;font-size:12px;color:var(--gray);padding-top:34px;cursor:default}
+.stepper li::before{counter-increment:s;content:counter(s);position:absolute;top:0;left:50%;transform:translateX(-50%);width:28px;height:28px;border-radius:50%;background:#fff;border:2px solid var(--line);color:var(--gray);font-weight:700;line-height:24px}
+.stepper li::after{content:"";position:absolute;top:13px;left:calc(50% + 18px);right:calc(-50% + 18px);height:2px;background:var(--line)}
+.stepper li:last-child::after{display:none}
+.stepper li.done::before{background:var(--navy);border-color:var(--navy);color:#fff;content:"✓"}.stepper li.done::after{background:var(--navy)}
+.stepper li.cur::before{background:var(--gold-l);border-color:var(--gold);color:var(--navy)}.stepper li.cur{color:var(--navy);font-weight:700}
+.stepper li button{all:unset;cursor:pointer;display:block;width:100%}.stepper li button:focus-visible{outline:3px solid var(--gold-l);outline-offset:2px}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.card.soft{background:var(--soft)}
+.btn{border:none;border-radius:8px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer;background:var(--navy);color:#fff}.btn:hover{background:var(--navy-deep)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.o{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}.btn.g{background:var(--gold);color:#fff}.btn.s{padding:4px 10px;font-size:12px;border-radius:6px}.btn.d{background:#fff;color:var(--ng);border:1.5px solid var(--ng)}
+.btn:focus-visible,.drop:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold-l);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.grow{flex:1}.right{margin-left:auto}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:2.5px dashed #AEB6D9;border-radius:14px;background:var(--soft);padding:34px 18px;text-align:center;cursor:pointer;transition:.15s}
+.drop:hover,.drop.over{border-color:var(--gold);background:#FFFBEF}.drop .big{font-size:17px;font-weight:700;color:var(--navy)}.drop .ico{font-size:34px}
+.notice{border-left:5px solid var(--gold-l);background:#FFFBEF;padding:10px 14px;border-radius:6px;font-size:13px;margin-bottom:14px}
+.err{border-left:5px solid var(--ng);background:var(--ng-bg);color:#7a1e14;padding:10px 14px;border-radius:6px;margin-bottom:14px;font-size:13px}
+.info{border-left:5px solid var(--man);background:var(--man-bg);padding:10px 14px;border-radius:6px;margin-bottom:14px;font-size:13px}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.flow div{background:var(--soft);border-radius:8px;padding:8px 10px;font-size:12.5px}.flow b{display:block;color:var(--navy)}
+textarea,input[type=text],input[type=date],select{font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);width:100%}textarea{min-height:70px;resize:vertical}
+details>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:4px 0}
+.chip{display:inline-block;font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 9px;white-space:nowrap}
+.chip.ng{background:var(--ng-bg);color:var(--ng)}.chip.warn{background:var(--warn-bg);color:var(--warn)}.chip.ok{background:var(--ok-bg);color:var(--ok)}.chip.man,.chip.self{background:var(--man-bg);color:var(--man)}.chip.na{background:var(--na-bg);color:var(--na)}.chip.tag{background:#EDEFF8;color:var(--navy)}.chip.info{background:var(--man-bg);color:var(--man)}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}.sum button{all:unset;cursor:pointer;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff;display:block}.sum button:focus-visible{outline:3px solid var(--gold-l)}
+.sum .v{font-size:26px;font-weight:700;line-height:1.2}.sum .l{font-size:12px;color:var(--gray)}.sum .ng{border-left:6px solid var(--ng)}.sum .ng .v{color:var(--ng)}.sum .warn{border-left:6px solid var(--warn)}.sum .warn .v{color:var(--warn)}.sum .ok{border-left:6px solid var(--ok)}.sum .ok .v{color:var(--ok)}.sum .man{border-left:6px solid var(--man)}.sum .man .v{color:var(--man)}.sum .on{background:#F7F8FD;box-shadow:0 0 0 2px var(--navy) inset}
+.split{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:16px;align-items:start}
+.preview{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto;border:1.5px solid var(--line);border-radius:12px;background:#fff}.preview h3{position:sticky;top:0;background:#fff;margin:0;padding:10px 12px;border-bottom:1px solid var(--line);z-index:2}
+.blk{display:flex;gap:8px;padding:6px 10px;border-bottom:1px solid #F0F2F8;font-size:12.5px;border-left:4px solid transparent}.blk .loc{flex:0 0 70px;color:var(--gray);font-size:11px}.blk .bt{flex:1;word-break:break-all}.blk.ng{border-left-color:var(--ng);background:#FFF5F4}.blk.warn{border-left-color:var(--warn);background:#FFFAF2}.blk.flash{animation:fl 1.6s}@keyframes fl{0%,60%{background:#FFE9A8}}
+.blk .cell{display:inline;}.blk .cell+.cell::before{content:" ｜ ";color:#B8BDD3}
+.sec{font-size:15px;font-weight:700;color:var(--navy);margin:18px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--gold-l)}
+.item{border:1.5px solid var(--line);border-radius:10px;margin-bottom:8px;background:#fff}.item.ng{border-left:6px solid var(--ng)}.item.warn{border-left:6px solid var(--warn)}.item.ok{border-left:6px solid var(--ok)}.item.man,.item.self{border-left:6px solid var(--man)}.item.na{border-left:6px solid #C9CDDA}
+.item>button.hd{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:flex-start;width:100%;padding:10px 12px;cursor:pointer}.item>button.hd:focus-visible{outline:3px solid var(--gold-l);outline-offset:-3px}
+.item .no{font-weight:700;color:var(--navy);min-width:34px}.item .ttl{flex:1;font-size:13.5px}.item .ttl small{display:block;color:var(--gray);font-size:12px}.item .arrow{color:var(--gray);transition:.15s}.item.open .arrow{transform:rotate(90deg)}
+.item .bd{display:none;padding:2px 14px 12px 56px;border-top:1px dashed var(--line)}.item.open .bd{display:block}
+.fnd{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0;background:#fff}.fnd.ng{border-color:#F0B8B2;background:#FFF8F7}.fnd.warn{border-color:#F1D2A8;background:#FFFCF7}.fnd.done{opacity:.55}.fnd .q{font-size:12px;color:var(--gray);background:var(--soft);border-radius:6px;padding:4px 8px;margin:4px 0;word-break:break-all}
+.fix{background:#F2F8F3;border-radius:8px;padding:8px 10px;font-size:12.5px;margin:8px 0}.fix b{color:var(--ok)}
+.note{font-size:12px;color:var(--gray);background:var(--soft);border-radius:8px;padding:6px 10px;margin:6px 0}
+.ev{font-size:12.5px;color:#3a4062;margin:4px 0}
+.set{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.set label{font-size:12px;font-weight:700;color:var(--navy);display:block}
+.form .it{border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:10px}.form .it.need{border-color:#F0B8B2}.form .opts{display:flex;gap:16px;flex-wrap:wrap;margin:6px 0}.form .opts label{display:flex;gap:6px;align-items:center;cursor:pointer;padding:4px 10px;border:1.5px solid var(--line);border-radius:8px}.form .opts label.sel{border-color:var(--navy);background:#EEF1FA;font-weight:700}
+.form .opts input{width:auto}.req{color:var(--ng);font-size:12px;font-weight:700}
+.chk{width:100%;border-collapse:collapse;font-size:12.5px}.chk th,.chk td{border:1px solid #9aa0bb;padding:6px 8px;vertical-align:top}.chk th{background:#E8ECF7}
+.qa-item{border:1.5px solid var(--line);border-radius:10px;margin-bottom:8px;background:#fff}.qa-item>button{all:unset;box-sizing:border-box;display:flex;gap:10px;width:100%;padding:10px 12px;cursor:pointer}.qa-item>button:focus-visible{outline:3px solid var(--gold-l);outline-offset:-3px}.qa-item .qq{flex:1;font-weight:700;color:var(--navy);font-size:13.5px}.qa-item .qb{display:none;padding:2px 14px 12px 14px;border-top:1px dashed var(--line)}.qa-item.open .qb{display:block}.qa-item .qb p{margin:6px 0;font-size:13px}
+.cats{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 14px}.cats button{border:1.5px solid var(--line);background:#fff;border-radius:18px;padding:4px 12px;font:inherit;font-size:12.5px;cursor:pointer}.cats button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.foot{padding:16px 30px;font-size:11.5px;color:var(--gray);border-top:1px solid var(--line);background:var(--soft)}
+.sticky-bar{position:sticky;bottom:0;background:rgba(255,255,255,.96);border-top:1px solid var(--line);padding:10px 0;margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;z-index:5}
+.hide{display:none!important}.small{font-size:12px;color:var(--gray)}.sr{position:absolute;left:-9999px}
+#printArea{display:none}
+@media (max-width:900px){main{padding:16px 14px 30px}header.top,.tabs,.foot{padding-left:14px;padding-right:14px}.split{grid-template-columns:1fr}.preview{position:static;max-height:380px}.sum{grid-template-columns:repeat(2,1fr)}.set{grid-template-columns:1fr 1fr}.flow{grid-template-columns:1fr 1fr}.item .bd{padding-left:14px}}
+@media (max-width:560px){.set,.flow{grid-template-columns:1fr}.stepper li{font-size:10.5px}.tab{padding:8px 10px;font-size:12.5px}}
+@media print{body{background:#fff}.app{box-shadow:none;max-width:none}.app>*{display:none!important}#printArea{display:block!important;padding:0}.chk{font-size:10.5px}}
+.role{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}
+.role .rc{flex:1;min-width:260px;border:2px solid var(--line);border-radius:12px;padding:14px 16px;background:#fff}
+.role .rc.on{border-color:var(--navy);background:var(--man-bg)}
+.role .rc h3{margin:0 0 4px}
+.rolebar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--man-bg);border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:0 0 14px;font-size:13px}
+.rolebar b{color:var(--navy)}
+.hbox{border:1px dashed var(--navy);border-radius:10px;padding:12px 14px;background:#fff;margin:10px 0}
+.hist{width:100%;border-collapse:collapse;font-size:12px}.hist th,.hist td{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}.hist th{background:var(--soft)}
+.sendback{border-left:4px solid var(--warn);background:var(--warn-bg);padding:10px 14px;border-radius:6px;margin:10px 0}
+</style></head><body>
+<div class="app">
+ <header class="top"><div class="kicker">Japan電力　／　条件表チェックシステム（事業改善部・営業部 分担版）</div><h1>条件表チェックシステム</h1><div class="stat">①条件表チェック（事業改善部）→ 引継ぎファイル → ②チェックリスト対応・最終出力（営業部）の2担当で進めます。「条件表に関するチェックリスト」（全17項目）に沿って事前チェックし、修正すべき点を指摘します。</div></header>
+ <nav class="tabs" role="tablist" id="tabs"></nav>
+ <main id="main"></main>
+ <footer class="foot" id="foot"></footer>
+</div>
+<div id="printArea"></div>
+<div id="live" class="sr" aria-live="polite"></div>
+<script>
+'use strict';
+// ============ チェックリスト（条件表に関するチェックリスト 最終改定日：2026年11月24日）の定義 ============
+const CL_DATE='2026年11月24日';
+const CL_NOTE1='条件表についてリーガルチェックの依頼をする際には、条件表の内容を必ず確認したうえで、本チェックリストを添付してください。';
+const CL_NOTE2='定型的なフォーマットの条件表については、リーガルチェックは不要です。';
+const SECS=[{id:1,title:'１．依頼形式に関するチェック項目'},{id:2,title:'２．条件表の記載内容に関するチェック項目'},{id:3,title:'３．確認体制および確認方法に関するチェック項目'}];
+const NOTES={
+ 2:{1:'社内用語等が説明なく使用されているものは不可。',2:'数式によらず、当社の判断により手数料の金額が変わり得る場合には、「いいえ」にチェックし、その理由を記載する。',3:'具体的な数値目標がない拡販支援金等がある場合には、「いいえ」にチェックし、その事情について記載する。',4:'顧客リストが提供されたこと、当社が顧客に対して連絡できたこと、商談が設定されたこと等を支払条件とすることは必ずしも否定されないが、商材の成約率および解約率も踏まえ、手数料は適切な水準に設定する必要がある。',5:'当社が支払う手数料の原資は、商材契約の代金（当社が商材の提供元の場合）または商材の提供元からの手数料（当社が代理店の場合）である。いずれの場合であっても、商材契約が早期解約されるケースでは、当社は手数料の原資を得られなくなったり、商材の提供元に手数料を返還する必要性が生じたりすることから、当社が支払う手数料がショットの場合には、戻入条件を定めることが原則となる。',6:'顧客紹介契約および斡旋契約に基づく条件表における不正を理由とする「違約金」については、契約書上の根拠が明確ではないことから、規定しない。',7:'会社の正式な意思決定は稟議を経て行われる。稟議およびその前提となるリーガルチェックの完了前に代理店を稼働させることは、社内ルールに違反する。',8:'既存の条件表に基づき既に相手方が獲得した案件について、手数料その他の条件を変更する場合には、相手方との合意が必要となる。'},
+ 3:{1:'例えば、顧客紹介契約の条件表であるにもかかわらず「媒介業務」という文言があることや、「条件表」と「条件通知書」の文言が統一されずに使用されていることがチェック対象として挙げられる。'}};
+const PH={yn_att1:'［「はい」にチェックをした場合には、類似の条件表を依頼時に添付する。「いいえ」にチェックをした場合には、事情を記入する。］',no_reason:'［「いいえ」にチェックをした場合には、理由を記入する。］',yn_att3:'［「はい」にチェックをした場合には、原契約のファイルを添付する。「いいえ」にチェックをした場合には、事情を記入する。］',no_story:'［「いいえ」にチェックをした場合には、事情を記入する。］',no_claw:'［「いいえ」にチェックをした場合には、戻入条件が不要な理由を記入する。］',no_period:'［「いいえ」にチェックをした場合には、理由および再発防止策を記入する。］',ai:'［使用したAIを記入する。］',boss:'［「はい」にチェックをした場合には、確認者名を記入する。「いいえ」にチェックをした場合には、理由を記入する。］'};
+// need：選択肢ごとに「詳細欄の記入が必要か」。attach：添付が必要な書類。
+const ITEMS=[
+ {id:'1-1',sec:1,no:1,text:'既に使用している類似の条件表が存在する。',opts:['はい','いいえ'],ph:PH.yn_att1,need:{'いいえ':'事情'},attach:{'はい':'類似の条件表'},kind:'self',fix:'類似の条件表がある場合は、依頼時に添付してください。ない場合は、その事情を記入してください。'},
+ {id:'1-2',sec:1,no:2,text:'添付している条件表のファイルは、編集可能なもの（Word、Excel等）である。',opts:['はい','いいえ'],ph:PH.no_reason,need:{'いいえ':'理由'},kind:'auto',fix:'Word・Excel等の編集可能なファイルで添付してください。PDF等しかない場合は、その理由を記入してください。'},
+ {id:'1-3',sec:1,no:3,text:'原契約が存在している。',opts:['はい','いいえ'],ph:PH.yn_att3,need:{'いいえ':'事情'},attach:{'はい':'原契約のファイル'},kind:'self',fix:'原契約がある場合は、そのファイルを添付してください。ない場合は、その事情を記入してください。'},
+ {id:'1-4',sec:1,no:4,text:'手数料の支払対象となる商材の内容を把握している。',opts:['はい'],ph:'',need:{},kind:'self',fix:'手数料の支払対象となる商材の内容を、事業部で把握してください（案件の内容を理解している人が依頼します）。'},
+ {id:'2-1',sec:2,no:1,text:'条件表の記載内容が客観的に明確である。',refs:[1],opts:['はい'],ph:'',need:{},kind:'auto',fix:'社内用語・略語は、条件表の中で定義するか、一般に通じる言葉に置き換えてください。「適宜」「別途」「相当」などの曖昧な表現は、具体的な基準・数値に置き換えてください。'},
+ {id:'2-2',sec:2,no:2,text:'手数料の支払条件が明確に定められている。',refs:[2],opts:['はい','いいえ'],ph:PH.no_reason,need:{'いいえ':'理由'},kind:'auto',fix:'手数料は、金額・料率・計算式で定め、「何をしたら（どの成果で）支払うか」を明記してください。当社の判断で金額が変わり得る場合は、「いいえ」にチェックし、その理由を記入します（※2）。'},
+ {id:'2-3',sec:2,no:3,text:'手数料の支払時期が明確に定められている。',opts:['はい'],ph:'',need:{},kind:'auto',fix:'締め日・支払日・支払方法を明記してください（例：月末締め翌月末払い）。「別途協議」「随時」は避けます。'},
+ {id:'2-4',sec:2,no:4,text:'会社が支払う金銭と具体的な成果が対応している。',refs:[3],opts:['はい','いいえ'],ph:PH.no_story,need:{'いいえ':'事情'},kind:'auto',fix:'拡販支援金等は、具体的な数値目標（件数・期間・金額）を定め、成果と支払う金銭を対応させてください。数値目標がない場合は、「いいえ」にチェックし、その事情を記入します（※3）。'},
+ {id:'2-5',sec:2,no:5,text:'会社が支払う金銭について、具体的な成果との関係で費用対効果が適切である。',refs:[4],opts:['はい'],ph:'',need:{},kind:'manual',fix:'商材の成約率・解約率を踏まえ、手数料が適切な水準かを事業部で確認してください。顧客リストの提供・連絡・商談設定を支払条件とする場合は、特に確認が必要です（※4）。'},
+ {id:'2-6',sec:2,no:6,text:'手数料がショット（成果ごとに一回限りの支払）の場合、契約キャンセルによる不支払、早期解約を理由とする戻入条件等が定められている。',refs:[5],opts:['はい','いいえ','対象外'],ph:PH.no_claw,need:{'いいえ':'戻入条件が不要な理由'},kind:'auto',fix:'ショットの手数料には、①契約キャンセル時の不支払、②早期解約（例：○か月以内）を理由とする戻入、を定めてください。不要な場合は、「いいえ」にチェックし、その理由を記入します（※5）。ストックのみの場合は「対象外」です。'},
+ {id:'2-7',sec:2,no:7,text:'手数料がストック（継続的な支払）の場合、原契約の終了時等に支払が終了する旨が定められている。',opts:['はい','いいえ','対象外'],ph:PH.no_reason,need:{'いいえ':'理由'},kind:'auto',fix:'ストックの手数料には、原契約の終了（解約・解除・失効・満了等）時に支払が終了する旨を定めてください。ショットのみの場合は「対象外」です。'},
+ {id:'2-8',sec:2,no:8,text:'不正を理由とする戻入条件が定められている。',refs:[6],opts:['はい','いいえ'],ph:PH.no_reason,need:{'いいえ':'理由'},kind:'auto',fix:'不正（虚偽の申込み・なりすまし等）があった場合の戻入（返還）条件を定めてください。顧客紹介契約・斡旋契約の条件表では、「違約金」は規定しません（※6）。'},
+ {id:'2-9',sec:2,no:9,text:'戻入条件に該当した場合の戻入金額の支払時期が明確に定められている。',opts:['はい'],ph:'',need:{},kind:'auto',fix:'戻入金額の支払時期を、日数などで明記してください（例：請求日から○日以内）。「直ちに」「速やかに」だけでは不明確です。'},
+ {id:'2-10',sec:2,no:10,text:'条件表の対象期間が開始していない。',refs:[7,8],opts:['はい','いいえ'],ph:PH.no_period,need:{'いいえ':'理由および再発防止策'},kind:'auto',fix:'対象期間（適用開始日）は、稟議・リーガルチェック完了後の日付（未来日）にしてください。既に開始している場合は、「いいえ」にチェックし、理由および再発防止策を記入します（※7）。既存の条件表で獲得済みの案件の条件を変更する場合は、相手方との合意が必要です（※8）。'},
+ {id:'3-1',sec:3,no:1,text:'誤植、表記揺れ等のチェックを実施している。',refs:[1],opts:['はい'],ph:'',need:{},kind:'auto',fix:'「条件表」「条件通知書」などの呼称の統一、契約の種類と業務名称の整合（顧客紹介契約なのに「媒介業務」等）、表記ゆれ・誤字を修正してください。'},
+ {id:'3-2',sec:3,no:2,text:'本チェックリストの各項目について、AIによるチェックを実施している。',opts:['はい'],ph:PH.ai,need:{'はい':'使用したAI'},kind:'self',fix:'AIによるチェックを実施し、使用したAIを記入してください。なお、本ツールはAIではなく、ルールによる簡易チェックです。'},
+ {id:'3-3',sec:3,no:3,text:'本チェックリストの各項目について、上長の確認を経ている。',opts:['はい','いいえ'],ph:PH.boss,need:{'はい':'確認者名','いいえ':'理由'},kind:'self',fix:'内容を理解している上長（MGR以上）の確認を受け、確認者名を記入してください。'}
+];
+const ITEM=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
+const KIND_LABEL={auto:'自動チェック',manual:'ご自身で確認（目安を表示）',self:'ご自身で入力'};
+
+// ============ 共通ユーティリティ ============
+const nfkc=s=>String(s==null?'':s).normalize('NFKC');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const pad2=n=>String(n).padStart(2,'0');
+const dec=u8=>new TextDecoder('utf-8').decode(u8);
+// ---- zip（Word・Excelは、zip形式。外部ライブラリを使わず、自前で読み書きする） ----
+async function inflateRaw(u8){const ds=new DecompressionStream('deflate-raw');const w=ds.writable.getWriter();w.write(u8);w.close();return new Uint8Array(await new Response(ds.readable).arrayBuffer());}
+function unzipIndex(buf){
+  const u8=new Uint8Array(buf),dv=new DataView(buf);let e=-1;
+  for(let i=u8.length-22;i>=Math.max(0,u8.length-66000);i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break;}}
+  if(e<0)throw new Error('ファイルを読み込めません（Word・Excelファイルとして認識できません）');
+  const cnt=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const files={};
+  for(let n=0;n<cnt;n++){if(dv.getUint32(p,true)!==0x02014b50)break;
+    const method=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lho=dv.getUint32(p+42,true);
+    files[dec(u8.subarray(p+46,p+46+nl))]={method,csize,lho};p+=46+nl+xl+cl;}
+  return {u8,dv,files};
+}
+async function zipRead(z,name){
+  const f=z.files[name];if(!f)return null;const lh=f.lho,nl=z.dv.getUint16(lh+26,true),xl=z.dv.getUint16(lh+28,true),st=lh+30+nl+xl;
+  const d=z.u8.subarray(st,st+f.csize);if(f.method===0)return d;if(f.method===8)return await inflateRaw(d);throw new Error('未対応の圧縮形式です');
+}
+const xmlDoc=u8=>new DOMParser().parseFromString(dec(u8),'application/xml');
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRC[(c^u8[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function makeZip(files){ // files: [[name, string|Uint8Array]]（無圧縮）
+  const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+  const u16=n=>[n&255,(n>>8)&255],u32=n=>[n&255,(n>>8)&255,(n>>16)&255,(n>>24)&255];
+  for(const [name,data] of files){
+    const nb=enc.encode(name),db=typeof data==='string'?enc.encode(data):data,crc=crc32(db);
+    const lh=new Uint8Array([0x50,0x4b,3,4,...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(db.length),...u32(db.length),...u16(nb.length),...u16(0)]);
+    parts.push(lh,nb,db);
+    cd.push(new Uint8Array([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(db.length),...u32(db.length),...u16(nb.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nb);
+    off+=lh.length+nb.length+db.length;
+  }
+  const cdLen=cd.reduce((a,b)=>a+b.length,0);
+  const end=new Uint8Array([0x50,0x4b,5,6,...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(cdLen),...u32(off),...u16(0)]);
+  return new Blob([...parts,...cd,end],{type:'application/octet-stream'});
+}
+// ============ 条件表の読み込み（Word・Excel・CSV・テキスト）。結果は doc＝{name,kind,editable,blocks:[{loc,text}],warnings} ============
+const W_NS='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+function wText(el){let s='';const walk=n=>{for(const c of n.childNodes){if(c.nodeType!==1)continue;const ln=c.localName;if(ln==='del'||ln==='delText'||ln==='instrText'||ln==='txbxContent'||ln==='rt')continue;
+  if(ln==='t')s+=c.textContent;else if(ln==='tab')s+='\t';else if(ln==='br'||ln==='cr')s+='\n';else if(ln==='noBreakHyphen')s+='-';else walk(c);}};walk(el);return s;}
+function wParas(node){const out=[];const walk=n=>{for(const c of n.childNodes){if(c.nodeType!==1)continue;if(c.namespaceURI===W_NS&&c.localName==='p')out.push(wText(c));else if(c.localName==='txbxContent')continue;else walk(c);}};walk(node);return out;}
+async function parseDocx(buf,name){
+  const z=unzipIndex(buf);const x=await zipRead(z,'word/document.xml');if(!x)throw new Error('Wordファイル（.docx）として読み込めません');
+  const d=xmlDoc(x);const body=d.getElementsByTagNameNS(W_NS,'body')[0];const blocks=[];let tN=0,pN=0;const warnings=[];
+  const handleTbl=tbl=>{tN++;let r=0;for(const tr of tbl.childNodes){if(tr.nodeType!==1||tr.localName!=='tr')continue;r++;const cells=[];for(const tc of tr.childNodes){if(tc.nodeType!==1||tc.localName!=='tc')continue;const t=wParas(tc).map(s=>s.replace(/\s+$/,'')).filter(s=>s.trim()).join('\n');if(t.trim())cells.push(t.trim());}
+    if(cells.length)blocks.push({loc:`表${tN} 行${r}`,text:cells.join(' ｜ '),cells});}};
+  const walkBody=node=>{for(const c of node.childNodes){if(c.nodeType!==1)continue;const ln=c.localName;
+    if(ln==='p'){pN++;const t=wText(c).replace(/\s+$/,'');if(t.trim())blocks.push({loc:`段落${pN}`,text:t.trim()});}
+    else if(ln==='tbl')handleTbl(c);else if(ln==='sdt'||ln==='sdtContent'||ln==='customXml')walkBody(c);}};
+  walkBody(body);
+  const fn=await zipRead(z,'word/footnotes.xml');if(fn){const fd=xmlDoc(fn);[...fd.getElementsByTagNameNS(W_NS,'footnote')].forEach(f=>{const id=+f.getAttributeNS(W_NS,'id');if(id>0){const t=wParas(f).join('').trim();if(t)blocks.push({loc:`脚注${id}`,text:t});}});}
+  [...d.getElementsByTagNameNS(W_NS,'txbxContent')].forEach((tb,i)=>{const t=wParas(tb).join('\n').trim();if(t)blocks.push({loc:`テキストボックス${i+1}`,text:t});});
+  const ins=d.getElementsByTagNameNS(W_NS,'ins').length,del=d.getElementsByTagNameNS(W_NS,'del').length;
+  if(ins+del>0)warnings.push(`変更履歴（挿入${ins}件・削除${del}件）が残っています。依頼前に、承諾または破棄して確定してください。`);
+  if(z.files['word/comments.xml'])warnings.push('コメントが残っています。依頼前に、不要なコメントを削除してください（必要なコメントは、依頼文に記載してください）。');
+  return {name,kind:'docx',editable:true,blocks,warnings};
+}
+
+const siText=si=>{let s='';for(const c of si.childNodes){if(c.nodeType!==1)continue;if(c.localName==='t')s+=c.textContent;else if(c.localName==='r'){for(const t of c.childNodes)if(t.nodeType===1&&t.localName==='t')s+=t.textContent;}}return s;};
+// Excelの表示形式（通貨・％・桁区切り・単位）を反映して、画面に表示される文字に近づける
+const BUILTIN_NUM={1:'0',2:'0.00',3:'#,##0',4:'#,##0.00',5:'"¥"#,##0',6:'"¥"#,##0',7:'"¥"#,##0.00',8:'"¥"#,##0.00',9:'0%',10:'0.00%',37:'#,##0',38:'#,##0',39:'#,##0.00',40:'#,##0.00'};
+function fmtNum(v,code){
+  v=+v;if(!isFinite(v))return String(v);const sec=String(code).split(';')[0];
+  let pre='',suf='',pct=false,dec=0,decMax=0,thou=false,seen=false,inDec=false;
+  const put=t=>{if(seen)suf+=t;else pre+=t;};
+  for(let i=0;i<sec.length;i++){const ch=sec[i];
+    if(ch==='"'){const j=sec.indexOf('"',i+1);put(sec.slice(i+1,j<0?sec.length:j));i=j<0?sec.length:j;continue;}
+    if(ch==='\\'){put(sec[i+1]||'');i++;continue;}
+    if(ch==='['){const j=sec.indexOf(']',i);const m=sec.slice(i+1,j<0?sec.length:j).match(/^\$([^-\]]*)/);if(m&&m[1])put(m[1]);i=j<0?sec.length:j;continue;}
+    if(ch==='_'||ch==='*'){i++;continue;}
+    if(ch==='%'){pct=true;put('%');continue;}
+    if('0#?'.includes(ch)){seen=true;if(inDec){decMax++;if(ch==='0')dec++;}continue;}
+    if(ch===','){if(seen)thou=true;continue;}
+    if(ch==='.'){if(seen)inDec=true;continue;}
+    if((ch==='E'||ch==='e')&&/[+-]/.test(sec[i+1]||''))return String(v);
+    put(ch);
+  }
+  if(!seen)return String(v);
+  const x=pct?v*100:v;let s=Math.abs(x).toFixed(decMax);
+  if(decMax>dec){s=s.replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'');if(dec>0){const a=s.split('.');s=a[0]+'.'+(a[1]||'').padEnd(dec,'0');}}
+  if(thou){const a=s.split('.');s=a[0].replace(/\B(?=(\d{3})+(?!\d))/g,',')+(a[1]!==undefined?'.'+a[1]:'');}
+  return (x<0?'-':'')+pre+s+suf;
+}
+const BUILTIN_DATE=new Set([14,15,16,17,18,19,20,21,22,27,28,29,30,31,32,33,34,35,36,45,46,47,50,51,52,53,54,55,56,57,58]);
+async function parseXlsx(buf,name){
+  const z=unzipIndex(buf);const sst=[];const ssx=await zipRead(z,'xl/sharedStrings.xml');
+  if(ssx)[...xmlDoc(ssx).getElementsByTagName('si')].forEach(si=>sst.push(siText(si)));
+  const dateXf=[],numCode=[];const stx=await zipRead(z,'xl/styles.xml');
+  if(stx){const sd=xmlDoc(stx);const fm={};[...sd.getElementsByTagName('numFmt')].forEach(n=>fm[n.getAttribute('numFmtId')]=n.getAttribute('formatCode')||'');const cx=sd.getElementsByTagName('cellXfs')[0];
+    if(cx)[...cx.getElementsByTagName('xf')].forEach(x=>{const id=+x.getAttribute('numFmtId');const code=fm[id];const isDate=BUILTIN_DATE.has(id)||(code!=null&&/[ymd]/i.test(code.replace(/"[^"]*"/g,'').replace(/\[[^\]]*\]/g,'').replace(/General/ig,'')));dateXf.push(isDate);numCode.push(isDate?null:(code!=null?code:(BUILTIN_NUM[id]||null)));});}
+  const wb=xmlDoc(await zipRead(z,'xl/workbook.xml'));const relx=await zipRead(z,'xl/_rels/workbook.xml.rels');const rel={};
+  if(relx)[...xmlDoc(relx).getElementsByTagName('Relationship')].forEach(r=>rel[r.getAttribute('Id')]=r.getAttribute('Target'));
+  const blocks=[],warnings=[];
+  for(const sh of [...wb.getElementsByTagName('sheet')]){
+    if(sh.getAttribute('state')==='hidden'||sh.getAttribute('state')==='veryHidden'){warnings.push(`非表示のシート「${sh.getAttribute('name')}」は、チェックの対象外です。内容に問題がないか、ご確認ください。`);continue;}
+    const rid=sh.getAttribute('r:id');let t=(rel[rid]||'').replace(/^\//,'');const path=t.startsWith('xl/')?t:'xl/'+t;const data=await zipRead(z,path);if(!data)continue;const sname=sh.getAttribute('name')||'シート';
+    [...xmlDoc(data).getElementsByTagName('row')].forEach(r=>{const cells=[];
+      [...r.getElementsByTagName('c')].forEach(c=>{const ty=c.getAttribute('t'),v=c.getElementsByTagName('v')[0];let val='';
+        if(ty==='s'&&v)val=sst[+v.textContent]??'';else if(ty==='inlineStr'){const is=c.getElementsByTagName('is')[0];val=is?siText(is):'';}
+        else if(v){val=v.textContent;const si=c.getAttribute('s');if((ty==null||ty==='n')&&si!=null&&dateXf[+si]&&/^-?\d+(\.\d+)?$/.test(val)){const dt=new Date(Date.UTC(1899,11,30)+Math.floor(+val)*86400000);val=dt.getUTCFullYear()+'年'+(dt.getUTCMonth()+1)+'月'+dt.getUTCDate()+'日';}
+          else if((ty==null||ty==='n')&&si!=null&&numCode[+si]&&numCode[+si]!=='General'&&/^-?\d+(\.\d+)?([eE][+-]?\d+)?$/.test(val))val=fmtNum(val,numCode[+si]);}
+        val=String(val).trim();if(val)cells.push(val);});
+      if(cells.length)blocks.push({loc:`${sname} ${r.getAttribute('r')||''}行`,text:cells.join(' ｜ '),cells});});
+  }
+  if(!blocks.length)throw new Error('Excelファイルに、読み込める内容がありません');
+  return {name,kind:'xlsx',editable:true,blocks,warnings};
+}
+function parseCsvText(text){const rows=[];let row=[],f='',q=false;text=text.replace(/^\uFEFF/,'');for(let i=0;i<text.length;i++){const ch=text[i];if(q){if(ch==='"'){if(text[i+1]==='"'){f+='"';i++;}else q=false;}else f+=ch;}else if(ch==='"'&&f==='')q=true;else if(ch===','){row.push(f);f='';}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&text[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f='';}else f+=ch;}if(f!==''||row.length){row.push(f);rows.push(row);}return rows;}
+function parseTextDoc(text,name,kind){
+  text=String(text).replace(/^\uFEFF/,'');const blocks=[];
+  const lines=text.split(/\r?\n/);const nonEmpty=lines.filter(l=>l.trim());
+  const nCols=l=>l.replace(/(?<=\d),(?=\d{3}(?!\d))/g,'').split(',').length;
+  const csvLike=kind==='csv'||(nonEmpty.length>1&&(()=>{const cs=nonEmpty.map(nCols),cnt={};cs.forEach(c=>cnt[c]=(cnt[c]||0)+1);const mode=+Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];return mode>=3&&cs.filter(c=>c===mode).length>=nonEmpty.length*0.8;})());
+  const tsvLike=nonEmpty.length>1&&nonEmpty.filter(l=>l.includes('\t')).length>=nonEmpty.length*0.6;
+  if(csvLike&&!tsvLike){parseCsvText(text).forEach((r,i)=>{const cells=r.map(c=>String(c).trim()).filter(Boolean);if(cells.length)blocks.push({loc:`行${i+1}`,text:cells.join(' ｜ '),cells});});}
+  else if(tsvLike){lines.forEach((l,i)=>{const cells=l.split('\t').map(c=>c.trim()).filter(Boolean);if(cells.length)blocks.push({loc:`行${i+1}`,text:cells.join(' ｜ '),cells});});}
+  else lines.forEach((l,i)=>{if(l.trim())blocks.push({loc:`行${i+1}`,text:l.trim()});});
+  return {name,kind:kind||'txt',editable:kind!=='paste'?true:null,blocks,warnings:[]};
+}
+async function readFile(file){
+  const name=file.name,low=name.toLowerCase();
+  if(file.size>15*1024*1024)throw new Error('ファイルが大きすぎます（15MBまで）');
+  if(/\.(docx|docm)$/.test(low))return await parseDocx(await file.arrayBuffer(),name);
+  if(/\.(xlsx|xlsm)$/.test(low))return await parseXlsx(await file.arrayBuffer(),name);
+  if(/\.pdf$/.test(low))return {name,kind:'pdf',editable:false,blocks:[],warnings:[],unreadable:'PDFの中身は、このツールでは読み取れません（PDFは、編集可能なファイルではありません）。'};
+  if(/\.(doc|xls|ppt|pptx|jtd|rtf|odt|ods)$/.test(low))return {name,kind:'other',editable:true,blocks:[],warnings:[],unreadable:'この形式のファイルは、内容を読み取れません。Wordの「名前を付けて保存」から .docx に、Excelから .xlsx に保存し直してください。'};
+  const buf=await file.arrayBuffer();let text;try{text=new TextDecoder('utf-8',{fatal:true}).decode(buf);}catch(e){try{text=new TextDecoder('shift_jis').decode(buf);}catch(e2){throw new Error('文字コードを判別できません。UTF-8で保存し直してください');}}
+  return parseTextDoc(text,name,/\.csv$/.test(low)?'csv':'txt');
+}
+
+// ============ 自動チェックのルール（ルールベース。AIではなく、文章のパターンで点検する） ============
+const R_FEE=/手数料|紹介料|斡旋料|あっせん料|報酬|インセンティブ|支援金|協力金|奨励金|報奨金|販促費|マージン|コミッション|キックバック|ボーナス/;
+const R_MONEY=/\d[\d,\.]*\s*(円|万円|千円|銭|%|パーセント)|円\/kWh|単価|料率|定額/;
+const R_TRIGGER=/成約|契約(の)?(締結|成立)|開通|稼働|供給(を)?開始|利用開始|獲得|申込|受注|成果|入金|検針|(\d+\s*)?(件|契約|台|口|回線)\s*(につき|あたり|ごと)|契約\s*(につき|あたり)|件\s*(につき|あたり)/;
+const SHOT=/(\d+|一)\s*(件|契約|台|口|回線|獲得|申込|成約|顧客)\s*(につき|あたり|当たり|ごと|毎)|契約\s*(につき|あたり)|件\s*(につき|あたり)|成果報酬|一時金|ショット|スポット|獲得手数料|成約手数料|1回(限り|のみ)|一回(限り|のみ)/;
+const STOCK_STRONG=/ストック|継続手数料|継続報酬|継続紹介料|継続的|月額|月々|契約期間中|使用量|kWh|売上の?\s*\d+(\.\d+)?\s*%|料金の\s*\d+(\.\d+)?\s*%|利用料の/;
+const STOCK_WEAK=/毎月|月ごと/;
+const PT_LIKE=/支払(時期|日|期日)|締め|締日|翌月末|末日まで|振込|確定した/;
+const isStock=t=>(STOCK_STRONG.test(t)&&(R_FEE.test(t)||R_MONEY.test(t)))||(STOCK_WEAK.test(t)&&R_FEE.test(t)&&R_MONEY.test(t)&&!PT_LIKE.test(t));
+const TYPES=[['顧客紹介',/顧客紹介|紹介契約|紹介店|紹介料/g],['斡旋',/斡旋|あっせん/g],['媒介',/媒介/g],['代理店',/代理店/g],['業務委託',/業務委託/g]];
+const cut=(s,n)=>{s=String(s);return s.length>n?s.slice(0,n)+'…':s;};
+// 括弧の中の「。」では、文を区切らない（例：（解約、解除、失効を含む。））
+function splitSent(t){const out=[];let cur='',depth=0;for(const ch of t){cur+=ch;if('（(「『［[【'.includes(ch))depth++;else if('）)」』］]】'.includes(ch))depth=Math.max(0,depth-1);else if('。！？'.includes(ch)&&depth===0){out.push(cur);cur='';}}if(cur)out.push(cur);return out;}
+function prepare(doc){
+  const blocks=doc.blocks.map((b,i)=>({i,loc:b.loc,raw:b.text,cells:b.cells,n:nfkc(b.text.replace(/\s*｜\s*/g,'¦')).replace(/\n+/g,'。').replace(/。{2,}/g,'。').replace(/\s+/g,' ')}));
+  const sents=[];blocks.forEach(b=>{splitSent(b.n).forEach(s=>{s=s.trim();if(s&&s!=='。')sents.push({bi:b.i,t:s});});});
+  const full=blocks.map(b=>b.n).join('\n');const raw=doc.blocks.map(b=>b.text).join('\n');
+  return {doc,blocks,sents,full,raw};
+}
+function detectMeta(P){
+  const t=TYPES.map(([n,re])=>[n,(P.full.match(re)||[]).length]).sort((a,b)=>b[1]-a[1]);
+  const type=t[0][1]>0?t[0][0]:'不明';
+  const shot=[...new Set(P.sents.filter(s=>SHOT.test(s.t)).map(s=>s.t))],stock=[...new Set(P.sents.filter(s=>isStock(s.t)).map(s=>s.t))];
+  const fee=shot.length&&stock.length?'both':shot.length?'shot':stock.length?'stock':'unknown';
+  return {type,typeCounts:t.filter(x=>x[1]>0),fee,shotEv:shot.slice(0,3),stockEv:stock.slice(0,3)};
+}
+// ---- 日付の抽出（西暦・和暦・年月日・スラッシュ・年のない日付） ----
+function findDates(s,baseYear){
+  const out=[];const re=/(令和|平成|R|H)\s*(元|\d{1,2})\s*[年\.\/\-]\s*(\d{1,2})\s*[月\.\/\-]\s*(\d{1,2})\s*日?|(\d{4})\s*[年\/\.\-]\s*(\d{1,2})\s*[月\/\.\-]\s*(\d{1,2})\s*日?|(\d{4})\s*年\s*(\d{1,2})\s*月|(\d{1,2})\s*月\s*(\d{1,2})\s*日|(?<!\d)(20\d{2})(\d{2})(\d{2})(?!\d)/g;let m;
+  while((m=re.exec(s))){let y,mo,d,approx=false,noYear=false;
+    if(m[1]){y=({令和:2018,R:2018,平成:1988,H:1988})[m[1]]+(m[2]==='元'?1:+m[2]);mo=+m[3];d=+m[4];}
+    else if(m[5]){y=+m[5];mo=+m[6];d=+m[7];}
+    else if(m[8]){y=+m[8];mo=+m[9];d=1;approx=true;}
+    else if(m[10]){y=baseYear;mo=+m[10];d=+m[11];noYear=true;}
+    else{y=+m[12];mo=+m[13];d=+m[14];}
+    if(mo<1||mo>12||d<1||d>31)continue;const dt=new Date(Date.UTC(y,mo-1,d));if(dt.getUTCMonth()!==mo-1)continue;
+    out.push({y,m:mo,d,approx,noYear,idx:m.index,raw:m[0],t:dt.getTime()});}
+  return out;
+}
+const fmtD=o=>`${o.y}年${o.m}月${o.d}日`;
+const F=(sev,bi,text,msg,key)=>({sev,bi,text:text?cut(text,140):'',msg,key:key||msg});
+// ---- 項目ごとのチェック ----
+function check12(P,o){
+  if(P.doc.kind==='pdf')return {st:'ng',summary:'PDFは、編集可能なファイルではありません。Word・Excel等の編集可能なファイルを添付してください。',findings:[F('ng',null,'','PDFは、編集可能なファイルではありません。編集可能なファイル（Word・Excel等）を添付してください。PDFしかない場合は、「いいえ」にチェックし、その理由を記入します。')],evidence:[]};
+  if(P.doc.unreadable)return {st:'warn',summary:'編集可能な形式ですが、このツールでは内容を読み取れません。',findings:[F('warn',null,'',P.doc.unreadable)],evidence:[]};
+  const fnd=(P.doc.warnings||[]).map(w=>F('warn',null,'',w));
+  if(P.doc.editable===null)return {st:'manual',summary:'貼り付けたテキストです。添付するファイルが、Word・Excel等の編集可能な形式であることを確認してください。',findings:fnd,evidence:[]};
+  return {st:fnd.length?'warn':'ok',summary:fnd.length?'編集可能なファイルですが、依頼前に確認が必要な点があります。':`編集可能なファイル（${({docx:'Word',xlsx:'Excel',csv:'CSV',txt:'テキスト'})[P.doc.kind]||P.doc.kind}）です。`,findings:fnd,evidence:[]};
+}
+function hints13(P){const ev=[];const m=P.full.match(/[^\s。：]{0,12}(原契約|基本契約|媒介店契約|顧客紹介契約|業務委託契約|代理店契約|斡旋契約)(書)?/g);if(m)ev.push('「'+[...new Set(m)].slice(0,3).join('」「')+'」の記載があります。原契約が存在する場合は、そのファイルを添付してください。');return ev;}
+function hints14(P){const ev=[];const s=P.sents.find(x=>/(対象商材|対象商品|対象サービス|商材|取扱商材|対象プラン)/.test(x.t));if(s)ev.push('商材の記載：'+cut(s.t,100));return ev;}
+const VAGUE=/適宜|概ね|おおむね|相当(の|な|額)|一定(の|額|期間|数|割合)|必要に応じ|状況に応じ|随時|都度|その他.{0,6}等|別途/;
+const ACR_OK=new Set(['PDF','URL','ID','CSV','FAX','TEL','AI','NO','FIT','LED','USB','PC','CO','NTT','KDDI','NHK','JR','LP','EV','IT','JCB','CEO']);
+function check21(P){
+  const F1=[];
+  // 社内用語・略語（定義のない英字略語）
+  const acr=new Map();P.sents.forEach(s=>{(s.t.match(/\b[A-Z][A-Z0-9]{1,7}\b/g)||[]).forEach(a=>{if(ACR_OK.has(a)||/^\d+$/.test(a))return;if(!acr.has(a))acr.set(a,s);});});
+  acr.forEach((s,a)=>{const def=new RegExp(`${a}\\s*[（(]|[（(]\\s*${a}\\s*[）)]|[「『]${a}[」』]|${a}\\s*(とは|をいう|を指す)`);if(!P.sents.some(x=>def.test(x.t)))F1.push(F('warn',s.bi,s.t,`「${a}」は、社内用語・略語の可能性があります。説明（定義）がありません。`,'acr:'+a));});
+  // 支払の基準となる言葉の定義
+  ['成約','獲得','稼働','実績','有効契約','有効件数'].forEach(w=>{const used=P.sents.find(s=>s.t.includes(w)&&(R_FEE.test(s.t)||R_MONEY.test(s.t)||R_TRIGGER.test(s.t)));if(!used)return;
+    const def=new RegExp(`[「『]${w}[」』]|${w}\\s*とは|${w}[^。]{0,15}(をいう|を指す|とする|とは)`);if(!P.sents.some(s=>def.test(s.t)))F1.push(F('warn',used.bi,used.t,`支払の基準となる「${w}」の定義が、見当たりません。何をもって「${w}」とするかを、明記してください。`,'def:'+w));});
+  // 曖昧な表現（手数料・条件に関する文）
+  let nv=0;P.sents.forEach(s=>{if(nv>=6)return;if(!(R_FEE.test(s.t)||R_MONEY.test(s.t)||/支払|金額|料率|成約|対象期間|戻入|返還|返金/.test(s.t)))return;const m=s.t.match(VAGUE);if(m){const w=m[0];if(/別途/.test(w)&&!/別途(定める|協議|通知|決定|指示)/.test(s.t)&&/別途(契約|書面|締結)|別途.{0,4}(契約|合意)/.test(s.t))return;nv++;F1.push(F('warn',s.bi,s.t,`「${w.replace(/\.\{0,6\}/,'')}」は、基準があいまいな表現です。具体的な基準・数値に置き換えられないか、確認してください。`,'vague:'+s.bi+w));}});
+  return {st:F1.length?'warn':'ok',summary:F1.length?`社内用語・曖昧な表現の可能性がある箇所が、${F1.length}件あります。`:'自動点検では、社内用語・曖昧な表現の指摘はありません（目視でも確認してください）。',findings:F1,evidence:[]};
+}
+const D1=/(手数料|報酬|紹介料|支援金|協力金|インセンティブ|奨励金|報奨金|マージン|料率|金額|支払額)[^。]{0,30}(当社|甲|乙|弊社)[のが]?(判断|裁量|決定)|(当社|甲|乙|弊社)[のが]?(判断|裁量|決定)[^。]{0,30}(手数料|報酬|紹介料|支援金|協力金|インセンティブ|奨励金|報奨金|マージン|料率|金額|支払額)/;
+const D2=/(別途|協議)(の上|により|して)?(定める|決定|通知)|(増減|変動|変更)(する|させる)?(こと|場合)(が|も)?ある|場合により|状況に応じ|事情により|相当額|適宜/;
+function check22(P){
+  const fs=P.sents.filter(s=>R_FEE.test(s.t));const fnd=[];
+  if(!fs.length)return {st:'warn',summary:'手数料等の記載が見当たりません。条件表の内容を確認してください。',findings:[],evidence:[]};
+  const money=P.sents.filter(s=>R_MONEY.test(s.t)&&(R_FEE.test(s.t)||true));
+  const bare=P.blocks.filter(b=>b.cells&&b.cells.length>=2&&R_FEE.test(nfkc(b.cells[0]))&&b.cells.slice(1).some(c=>/^[\d,]+(\.\d+)?$/.test(nfkc(c).trim())));
+  if(!P.sents.some(s=>R_MONEY.test(s.t))){if(bare.length)fnd.push(F('warn',bare[0].i,bare[0].n,'手数料の金額に、単位（円・％など）の記載がありません。単位を明記してください。','nounit'));else fnd.push(F('ng',fs[0].bi,fs[0].t,'手数料の金額・料率が見当たりません。金額・料率・計算式で定めてください。','nomoney'));}
+  fs.forEach(s=>{if(D1.test(s.t))fnd.push(F('ng',s.bi,s.t,'当社の判断により、手数料の金額が変わり得る内容の可能性があります（※2）。数式で定められない場合は、「いいえ」にチェックし、その理由を記入します。','d1:'+s.bi));else if(D2.test(s.t))fnd.push(F('warn',s.bi,s.t,'手数料の金額が、別途の定め・協議・変更により変わり得る表現の可能性があります。条件を条件表上で確定できないか、確認してください。','d2:'+s.bi));});
+  if(!P.sents.some(s=>R_FEE.test(s.t)&&R_TRIGGER.test(s.t)))fnd.push(F('warn',fs[0].bi,fs[0].t,'手数料が「何をしたら（どの成果で）支払われるか」が、読み取れません。支払の条件（成約・契約成立・供給開始など）を明記してください。','notrig'));
+  const ev=money.filter(s=>R_FEE.test(s.t)).slice(0,3).map(s=>s.t);
+  const st=fnd.some(f=>f.sev==='ng')?'ng':fnd.length?'warn':'ok';
+  return {st,summary:st==='ok'?'金額・料率と支払の条件が、記載されています。':'支払条件について、確認が必要な点があります。',findings:fnd,evidence:ev.map(t=>({text:t}))};
+}
+const PV=/支払|払い|払う|振込|振り込|入金|支給|精算/;
+const TT=/翌月|翌々月|当月|月末|末日|\d+日|\d+営業日|締め|締日/;
+const PT_NEG=/支払わ(ない|ず)|支払いません|支払を(終了|停止)|支払(の)?(対象外|義務を負わない)|翌月以降|戻入|返還|返金/;
+const PT_VAGUE=/(支払|振込)(時期|日|期日)[^。]{0,10}(別途|協議|随時|都度|当社が定める|当社の判断)/;
+const PT_VWORD=/別途|協議|随時|都度|当社が定める|当社の判断/;
+// 見出し（第○条（支払時期））・ラベル（支払時期：）を除いた本文で、判定する。表の行は、セル（「：」区切り）ごとに判定する
+const ptSegs=t=>t.replace(/^第\d+条\s*[（(][^）)]*[）)]/,'').split('¦').map(x=>x.trim()).filter(Boolean);
+function check23(P){
+  const fs=P.sents.filter(s=>R_FEE.test(s.t));if(!fs.length)return {st:'manual',summary:'手数料等の記載が見当たらないため、判定できません。',findings:[],evidence:[]};
+  const hit=[],vague=[];
+  P.sents.forEach(s=>{const segs=ptSegs(s.t);const label=/支払(時期|日|期日)|振込(時期|日)/.test(s.t);
+    if(PT_VAGUE.test(s.t)||(label&&segs.some(x=>PV.test(x)&&PT_VWORD.test(x)))){vague.push(s);return;}
+    if(segs.some(x=>PV.test(x)&&TT.test(x)&&!PT_NEG.test(x)&&!PT_VWORD.test(x)))hit.push(s);});
+  const fnd=[];
+  if(!hit.length){if(vague.length)fnd.push(F('ng',vague[0].bi,vague[0].t,'支払時期が「別途」「協議」「随時」などとされており、締め日・支払日が定まっていません。具体的に定めてください（例：月末締め翌月末払い）。','ptv'));else fnd.push(F('ng',fs[0].bi,fs[0].t,'支払時期（締め日・支払日）が、見当たりません。例：月末締め翌月末払い。','nopt'));}
+  else vague.forEach(s=>fnd.push(F('warn',s.bi,s.t,'支払時期が「別途」「協議」「随時」などとされている箇所があります。締め日・支払日を、具体的に定めてください。','ptv:'+s.bi)));
+  return {st:!hit.length?'ng':fnd.length?'warn':'ok',summary:!hit.length?'支払時期の記載が見当たりません。':fnd.length?'支払時期の記載がありますが、確認が必要な表現があります。':'支払時期の記載があります。',findings:fnd,evidence:hit.slice(0,2).map(s=>({text:s.t}))};
+}
+const SUP=/拡販支援金|販売支援金|販促(協力)?金|支援金|協力金|奨励金|報奨金|インセンティブ|キャンペーン(手数料|報酬|費)|ボーナス/;
+const NEG_TARGET=/(目標|ノルマ|達成条件)[^。]{0,6}(未設定|なし|無し|定めない|設けない|ない|未定)|目標(は|を)?(設定|設け)(して)?(い)?(ない|ません)/;
+const TARGET=/\d[\d,]*\s*(件|台|口|契約|回線|軒|社|世帯|kW|kWh|MW|円|万円|%)\s*(以上|超|を超え|に達|を達成|達成)|(目標|ノルマ|達成条件)[^。]{0,12}\d[\d,]*\s*(件|台|口|契約|回線|軒|社|世帯|kW|kWh|MW|円|万円|%)|\d[\d,]*\s*(件|台|口|契約|回線|軒|社|世帯)[^。]{0,8}(獲得|成約|契約)(した|され|を)?(場合|とき|時)/;
+function check24(P){
+  const fnd=[];const sup=P.sents.filter(s=>SUP.test(s.t));
+  sup.forEach(s=>{const i=P.sents.indexOf(s);const near=[P.sents[i-1],s,P.sents[i+1]].filter(Boolean).map(x=>x.t).join(' ');if(NEG_TARGET.test(near)||!TARGET.test(near))fnd.push(F('ng',s.bi,s.t,`「${s.t.match(SUP)[0]}」について、具体的な数値目標（件数・期間・金額など）が見当たりません（※3）。数値目標がない場合は、「いいえ」にチェックし、その事情を記入します。`,'sup:'+s.bi));});
+  P.sents.forEach(s=>{if(R_FEE.test(s.t)&&/一律|定額|固定(額|報酬|手数料)|月額固定/.test(s.t)&&!/成約|契約|件|成果|獲得/.test(s.t))fnd.push(F('warn',s.bi,s.t,'成果と対応しない定額・一律の支払の可能性があります。支払う金銭と、具体的な成果が対応しているか、確認してください。','flat:'+s.bi));});
+  const st=fnd.some(f=>f.sev==='ng')?'ng':fnd.length?'warn':'ok';
+  return {st,summary:st==='ok'?(sup.length?'支援金等に、数値目標が記載されています。':'拡販支援金等の記載はありません。'):'金銭と成果の対応について、確認が必要な点があります。',findings:fnd,evidence:[]};
+}
+const PRE=/リスト(の)?(提供|受領|貸与)|架電|(顧客|お客様)に(対し)?(連絡|電話|架電)(できた|が取れた|が完了|した)|連絡(が)?(取れ|できた|完了)|アポ(イント)?(メント)?(獲得|設定|取得)|商談(が)?(設定|成立|実施|獲得)|面談(設定|実施|獲得)|訪問(実施|件数)|資料(請求|送付)/;
+function check25(P){
+  const fnd=[];P.sents.forEach(s=>{if((R_FEE.test(s.t)||R_MONEY.test(s.t))&&PRE.test(s.t))fnd.push(F('warn',s.bi,s.t,'成約前の行為（顧客リストの提供・連絡・商談設定など）を支払条件にしている可能性があります（※4）。商材の成約率・解約率を踏まえ、手数料が適切な水準かを確認してください。','pre:'+s.bi));});
+  const amounts=[...new Set(P.sents.filter(s=>R_MONEY.test(s.t)&&R_FEE.test(s.t)).map(s=>(s.t.match(/\d[\d,\.]*\s*(円|万円|%)/g)||[]).join('、')).filter(Boolean))].slice(0,4);
+  return {st:fnd.length?'warn':'manual',summary:fnd.length?'成約前の行為を支払条件にしている可能性があります。費用対効果を確認してください。':'費用対効果は、機械的に判定できません。成約率・解約率と照らして、事業部で確認してください。',findings:fnd,evidence:amounts.length?[{text:'条件表の金額・料率：'+amounts.join(' ／ ')}]:[]};
+}
+const CK_CANCEL=/(キャンセル|解約|解除|クーリング|取消|取り消し|不成立|失効|無効)/;
+const CK_PAY=/(支払わない|支払いません|支払わないものとする|支払の対象外|支払対象外|不支払|支払を要しない|返還|返金|返戻|戻入|控除|減額|取り消す)/;
+const CK_EARLY=/(\d+|[一二三四五六七八九十]+)\s*(か|ヵ|ケ|ヶ|カ)?\s*月\s*(以内|未満|経過前|を経過する前)|(\d+)\s*年\s*(以内|未満)|(\d+)\s*日\s*(以内|未満)|早期(解約|解除)|短期(解約|解除)|最低(利用|契約)期間/;
+function check26(P,o){
+  if(o.fee==='stock')return {st:'na',summary:'手数料がストックのみのため、対象外です（手数料の種類は、画面上部で変更できます）。',findings:[],evidence:[]};
+  const cancel=P.sents.filter(s=>CK_CANCEL.test(s.t)&&CK_PAY.test(s.t));const early=cancel.filter(s=>CK_EARLY.test(s.t));const fnd=[];
+  const applicable=o.fee==='shot'||o.fee==='both';
+  if(!cancel.length){if(applicable)fnd.push(F('ng',null,'','ショットの手数料に対する戻入条件（契約キャンセルによる不支払、早期解約を理由とする戻入）が、見当たりません（※5）。'));}
+  else if(!early.length)fnd.push(F('warn',cancel[0].bi,cancel[0].t,'契約キャンセルに関する定めはありますが、早期解約（○か月以内など）を理由とする戻入が見当たりません（※5）。','noearly'));
+  const ev=(early.length?early:cancel).slice(0,2).map(s=>({text:s.t,bi:s.bi}));
+  if(!applicable)return {st:'manual',summary:o.fee==='unknown'?'手数料のショット／ストックを判定できませんでした。画面上部で、手数料の種類を選択してください。':'手数料の種類を確認してください。',findings:o.fee==='unknown'&&!cancel.length?[]:fnd,evidence:ev};
+  const st=fnd.some(f=>f.sev==='ng')?'ng':fnd.length?'warn':'ok';
+  return {st,summary:st==='ok'?'キャンセル・早期解約を理由とする戻入条件が、記載されています。':st==='ng'?'戻入条件が見当たりません。':'戻入条件について、確認が必要な点があります。',findings:fnd,evidence:ev};
+}
+const END_=/(原契約|本契約|商材契約|供給契約|顧客契約|当該契約|契約)[^。]{0,12}(終了|解約|解除|失効|満了|消滅|廃止)/;
+const STOP=/(支払(わない|いません|は終了|を終了|義務を負わない|を停止|いたしません|を要しない|の対象外)|終了する|終了します|対象外|発生しない|消滅|停止する)/;
+const KEEP=/(契約|原契約)[^。]{0,10}(継続|存続)(して)?(いる|する)?(間|期間|限り|場合に限り)/;
+function check27(P,o){
+  if(o.fee==='shot')return {st:'na',summary:'手数料がショットのみのため、対象外です（手数料の種類は、画面上部で変更できます）。',findings:[],evidence:[]};
+  const hit=P.sents.filter(s=>(END_.test(s.t)&&STOP.test(s.t))||(KEEP.test(s.t)&&/支払|手数料|紹介料|報酬/.test(s.t)));
+  const applicable=o.fee==='stock'||o.fee==='both';
+  if(hit.length)return {st:applicable?'ok':'manual',summary:'原契約の終了時等に支払が終了する旨の記載があります。',findings:[],evidence:hit.slice(0,2).map(s=>({text:s.t,bi:s.bi}))};
+  if(!applicable)return {st:'manual',summary:'手数料のショット／ストックを判定できませんでした。画面上部で、手数料の種類を選択してください。',findings:[],evidence:[]};
+  return {st:'ng',summary:'原契約の終了時等に支払が終了する旨が、見当たりません。',findings:[F('ng',null,'','ストックの手数料について、原契約の終了（解約・解除・失効・満了等）時に支払が終了する旨が、見当たりません。')],evidence:[]};
+}
+const FRAUD=/(不正|不適切|虚偽|偽り|偽造|なりすまし|架空|詐欺|無断|意に反する|意思に反する|コンプライアンス違反|法令違反|違反行為|不当(な)?(勧誘|行為))/;
+const REFUND=/(戻入|返還|返金|返戻|支払わない|支払いません|不支払|支払の対象外|支払対象外|取り消す|減額|控除|清算|没収)/;
+const PENAL=/違約金|違約罰|制裁金|ペナルティ|損害賠償額の予定/;
+function check28(P,o){
+  const hit=P.sents.filter(s=>FRAUD.test(s.t)&&REFUND.test(s.t));const fnd=[];
+  if(!hit.length)fnd.push(F('ng',null,'','不正（虚偽の申込み・なりすまし等）を理由とする戻入条件が、見当たりません。'));
+  P.sents.filter(s=>PENAL.test(s.t)).forEach(s=>{const strong=/違約金|違約罰|制裁金/.test(s.t);
+    if(o.type==='顧客紹介'||o.type==='斡旋')fnd.push(F('ng',s.bi,s.t,`顧客紹介契約・斡旋契約の条件表では、不正を理由とする「違約金」は規定しません（※6）。「戻入（返還）」の条件として定めてください。`,'pen:'+s.bi));
+    else if(o.type==='不明')fnd.push(F('warn',s.bi,s.t,'「違約金」等の記載があります。顧客紹介契約・斡旋契約の条件表の場合は、規定しません（※6）。契約の種類を、画面上部で選択してください。','pen:'+s.bi));
+    else if(strong)fnd.push(F('warn',s.bi,s.t,'「違約金」等の記載があります。※6は顧客紹介契約・斡旋契約の条件表が対象です。契約の種類を確認してください。','pen:'+s.bi));});
+  const st=fnd.some(f=>f.sev==='ng')?'ng':fnd.length?'warn':'ok';
+  return {st,summary:st==='ok'?'不正を理由とする戻入条件が、記載されています。':'不正を理由とする戻入について、確認が必要な点があります。',findings:fnd,evidence:hit.slice(0,2).map(s=>({text:s.t,bi:s.bi}))};
+}
+const R_RET=/(戻入|返還|返金|返戻|返納)(金|額|金額)?/;
+const TIME_OK=/(請求|通知|申出|請求日|通知日|求め)[^。]{0,15}(日以内|営業日以内|までに|後)|\d+\s*日以内|\d+\s*営業日以内|翌月(末|\d+日|の)|月末|末日|支払期日|期日/;
+const TIME_VAGUE=/直ちに|速やかに|遅滞なく|すみやかに/;
+function check29(P){
+  const ret=P.sents.filter(s=>R_RET.test(s.t));
+  if(!ret.length)return {st:'manual',summary:'戻入（返還）に関する記載が見当たらないため、判定できません。2-6・2-8を、先に対応してください。',findings:[],evidence:[]};
+  const ok=P.sents.filter((s,i)=>R_RET.test(s.t)&&TIME_OK.test(s.t)||(R_RET.test((P.sents[i-1]||{t:''}).t)&&TIME_OK.test(s.t)&&/支払|返還|返金|戻入|納付/.test(s.t)));
+  if(ok.length)return {st:'ok',summary:'戻入金額の支払時期（日数等）が、記載されています。',findings:[],evidence:ok.slice(0,2).map(s=>({text:s.t,bi:s.bi}))};
+  const vague=ret.find(s=>TIME_VAGUE.test(s.t));
+  if(vague)return {st:'warn',summary:'戻入金額の支払時期が、「直ちに」「速やかに」など不明確な表現です。',findings:[F('warn',vague.bi,vague.t,'「直ちに」「速やかに」では、支払時期が不明確です。日数（例：請求日から○日以内）などで明記してください。','tvague')],evidence:[]};
+  return {st:'ng',summary:'戻入金額の支払時期が、見当たりません。',findings:[F('ng',ret[0].bi,ret[0].t,'戻入金額の支払時期が、見当たりません。日数などで明記してください（例：請求日から○日以内）。','notime')],evidence:[]};
+}
+const PERIOD=/(対象期間|適用期間|適用開始日?|適用日|有効期間|実施期間|条件適用期間|適用期日|開始日|効力発生日|対象案件の受付期間|受付期間)/;
+function check210(P,o){
+  const today=o.todayMs,baseYear=new Date(today).getUTCFullYear();const fnd=[];let start=null;
+  P.sents.forEach(s=>{if(!PERIOD.test(s.t))return;const ds=findDates(s.t,baseYear);if(!ds.length)return;
+    const endOnly=ds.length===1&&/(まで|終了|満了|末日)/.test(s.t)&&!/(から|より|開始|適用|発効|効力)/.test(s.t);if(endOnly)return;
+    const d=ds[0];if(!start||d.t<start.d.t)start={d,s};});
+  if(!start){P.sents.forEach(s=>{if(start)return;if(/(開始|適用|から適用|より適用|以降|以後)/.test(s.t)){const ds=findDates(s.t,baseYear);if(ds.length)start={d:ds[0],s};}});}
+  const todayTxt=fmtD({y:new Date(today).getUTCFullYear(),m:new Date(today).getUTCMonth()+1,d:new Date(today).getUTCDate()});
+  let st='ok',summary='';const ev=[];
+  if(!start){st='warn';summary='対象期間（適用開始日）が、見当たりません。';fnd.push(F('warn',null,'','対象期間（適用開始日）が見当たりません。開始日を明記し、稟議・リーガルチェック完了後の日付にしてください（※7）。'));}
+  else{const d=start.d;ev.push({text:start.s.t,bi:start.s.bi});
+    if(d.t<=today){st='ng';summary=`対象期間の開始日（${fmtD(d)}）が、依頼予定日（${todayTxt}）以前です。`;fnd.push(F('ng',start.s.bi,start.s.t,`対象期間の開始日（${fmtD(d)}）が、依頼予定日（${todayTxt}）以前です（※7）。稟議・リーガルチェックの完了前に代理店を稼働させることは、社内ルール違反です。開始日を未来日にするか、「いいえ」にチェックして、理由および再発防止策を記入してください。`,'started'));}
+    else{summary=`対象期間の開始日（${fmtD(d)}）は、依頼予定日（${todayTxt}）より後です。`;}
+    if(d.noYear)fnd.push(F('warn',start.s.bi,start.s.t,'開始日に年の記載がありません。年を明記してください。','noyear'));
+    if(d.approx)fnd.push(F('warn',start.s.bi,start.s.t,'開始日が「年月」のみの記載です。日付まで明記してください。','nod'));}
+  P.sents.forEach(s=>{if(/遡(って|及)|さかのぼ(って|り)|遡及適用/.test(s.t))fnd.push(F('warn',s.bi,s.t,'過去にさかのぼって適用する記載の可能性があります（※7）。稟議・リーガルチェック前に稼働させていないか、確認してください。','sakanobori:'+s.bi));});
+  const rev=o.revision==='revise'||P.sents.some(s=>/改定|変更前|変更後|新旧|従前|旧条件表|既存の条件表|既に獲得/.test(s.t));
+  if(rev)fnd.push(F('info',null,'','既存の条件表の改定・変更の場合、既存の条件表に基づき既に相手方が獲得した案件の条件を変更するときは、相手方との合意が必要です（※8）。','rev'));
+  if(fnd.some(f=>f.sev==='ng'))st='ng';else if(fnd.some(f=>f.sev==='warn'))st='warn';
+  return {st,summary,findings:fnd,evidence:ev};
+}
+// ---- 3-1：誤植・表記ゆれ・呼称の不整合 ----
+const NAMES=['条件表','条件通知書','条件書','条件票','条件一覧','条件確認書'];
+const VAR=[['申込み','申し込み'],['取扱い','取り扱い'],['引渡し','引き渡し'],['受付け','受け付け'],['問合せ','問い合わせ'],['お客様','お客さま'],['及び','および'],['又は','または'],['当社','弊社'],['但し','ただし']];
+const TYPO=/手数量|手数科|紹介科|成約約|契約約|報酬額額|支払払|条件表表|(?<!も)のの(?!ち|み)|をを|ですです|、、|。。/;
+const BR=[['(',')','（','）'],['[',']','［','］'],['「','」','「','」'],['【','】','【','】'],['『','』','『','』']];  // 正規化（NFKC）後は、全角の（）［］が半角になる
+function check31(P,o){
+  const fnd=[];
+  // 呼称の混在
+  const nc=NAMES.map(n=>[n,(P.full.match(new RegExp(n,'g'))||[]).length]).filter(x=>x[1]>0);
+  if(nc.length>=2){const b=P.blocks.find(b=>new RegExp(nc[1][0]).test(b.n));fnd.push(F('warn',b?b.i:null,b?b.n:'',`書面の呼称が統一されていません：${nc.map(x=>`「${x[0]}」${x[1]}回`).join('、')}（※1）。いずれかに統一してください。`,'names'));}
+  // 契約の種類と業務名称の整合
+  const forb={顧客紹介:/媒介|取次|斡旋|あっせん|代理業務|代理店契約/,斡旋:/媒介|取次|顧客紹介|紹介業務|代理業務/,媒介:/顧客紹介|紹介業務|斡旋|取次/};
+  if(forb[o.type]){let n=0;P.sents.forEach(s=>{if(n>=3)return;const m=s.t.match(forb[o.type]);if(m){n++;fnd.push(F('warn',s.bi,s.t,`${o.type}契約の条件表であるにもかかわらず、「${m[0]}」という文言があります（※1）。契約の種類と整合しているか、確認してください。`,'mismatch:'+s.bi));}});}
+  // 表記ゆれ
+  VAR.forEach(([a,b])=>{const ca=(P.full.match(new RegExp(a,'g'))||[]).length,cb=(P.full.match(new RegExp(b,'g'))||[]).length;if(ca&&cb){const blk=P.blocks.find(x=>x.n.includes(b));fnd.push(F('warn',blk?blk.i:null,blk?blk.n:'',`表記ゆれの可能性：「${a}」（${ca}回）と「${b}」（${cb}回）が混在しています。`,'var:'+a));}});
+  // 全角・半角の数字
+  const fw=(P.raw.match(/[０-９]/g)||[]).length,hw=(P.raw.match(/[0-9]/g)||[]).length;if(fw>0&&hw>0)fnd.push(F('warn',null,'',`数字の全角（${fw}字）と半角（${hw}字）が混在しています。どちらかに統一してください。`,'digits'));
+  // 金額の桁区切り
+  const nc1=(P.full.match(/(?<![\d,])\d{4,}\s*円/g)||[]).length,nc2=(P.full.match(/\d{1,3}(,\d{3})+\s*円/g)||[]).length;if(nc1&&nc2){const b=P.blocks.find(x=>/(?<![\d,])\d{4,}\s*円/.test(x.n));fnd.push(F('warn',b?b.i:null,b?b.n:'',`金額の桁区切りが混在しています（区切りなし${nc1}件、あり${nc2}件）。表記を統一してください。`,'comma'));}
+  // 日付の書き方
+  const ds=[/\d{4}\s*年\s*\d{1,2}\s*月/.test(P.full),/\d{4}\/\d{1,2}\/\d{1,2}/.test(P.full),/(令和|平成)\s*(元|\d+)\s*年|(?<![A-Za-z])R\d{1,2}[\.\/]/.test(P.full),/\d{4}-\d{1,2}-\d{1,2}/.test(P.full)].filter(Boolean).length;if(ds>=2)fnd.push(F('warn',null,'','日付の書き方（西暦の年月日・スラッシュ・和暦など）が混在しています。統一してください。','datestyle'));
+  // パーセント
+  if(/%/.test(P.full)&&/パーセント/.test(P.full))fnd.push(F('warn',null,'','「%」と「パーセント」が混在しています。','pct'));
+  // 誤植候補
+  let nt=0;P.blocks.map(b=>({bi:b.i,t:nfkc(b.raw).replace(/\s+/g,' ')})).forEach(s=>{if(nt>=4)return;const m=s.t.match(TYPO);if(m){nt++;fnd.push(F('warn',s.bi,s.t,`誤植の可能性：「${m[0]}」`,'typo:'+s.bi+m[0]));}});
+  // 括弧の対応
+  let nb=0;P.blocks.forEach(b=>{if(nb>=3)return;const bt=b.n.replace(/(^|[\s。、：])[0-9a-zA-Zｱ-ﾝ一二三四五六七八九十]{1,2}[）)]/g,'$1');BR.forEach(([l,r,dl,dr])=>{const cl=bt.split(l).length-1,cr=bt.split(r).length-1;if(cl!==cr&&nb<3){nb++;fnd.push(F('warn',b.i,b.n,`括弧「${dl}${dr}」の対応が合っていません（${dl}${cl}個・${dr}${cr}個）。`,'br:'+b.i+l));}});});
+  // ※の注記
+  const refs={};(P.full.match(/※\s*\d+/g)||[]).forEach(x=>{const k=x.replace(/\D/g,'');refs[k]=(refs[k]||0)+1;});Object.keys(refs).forEach(k=>{if(refs[k]===1)fnd.push(F('warn',null,'',`「※${k}」が1か所にしか出てきません。注記（説明）が抜けていないか、確認してください。`,'note:'+k));});
+  return {st:fnd.length?'warn':'ok',summary:fnd.length?`誤植・表記ゆれ等の可能性がある箇所が、${fnd.length}件あります。`:'自動点検では、誤植・表記ゆれの指摘はありません（目視でも確認してください）。',findings:fnd,evidence:[]};
+}
+// ============ 実行 ============
+function analyze(doc,opts){
+  const P=prepare(doc);const meta=detectMeta(P);
+  const o={type:opts.type==='auto'?meta.type:opts.type,fee:opts.fee==='auto'?meta.fee:opts.fee,revision:opts.revision,todayMs:opts.todayMs};
+  const res={};
+  const empty=!P.doc.unreadable&&P.full.replace(/\s/g,'').length<20&&P.doc.kind!=='pdf';
+  const unread={st:'manual',summary:P.doc.unreadable||'条件表の内容を読み取れなかったため、判定できません。',findings:[],evidence:[]};
+  res['1-1']={st:'self',summary:'ご自身で、「はい／いいえ」を選択してください。',findings:[],evidence:[]};
+  res['1-2']=check12(P,o);
+  const e13=hints13(P);res['1-3']={st:'self',summary:'ご自身で、「はい／いいえ」を選択してください。',findings:[],evidence:e13.map(t=>({text:t}))};
+  const e14=hints14(P);res['1-4']={st:'self',summary:'手数料の支払対象となる商材の内容を、把握しているか確認してください。',findings:[],evidence:e14.map(t=>({text:t}))};
+  const fns={'2-1':check21,'2-2':check22,'2-3':check23,'2-4':check24,'2-5':check25,'2-6':check26,'2-7':check27,'2-8':check28,'2-9':check29,'2-10':check210,'3-1':check31};
+  for(const id of Object.keys(fns))res[id]=(P.doc.unreadable||empty)?unread:fns[id](P,o);
+  res['3-2']={st:'self',summary:'AIチェックを実施した場合は、使用したAIを記入してください（本ツールはAIではありません）。',findings:[],evidence:[]};
+  res['3-3']={st:'self',summary:'上長の確認を受け、確認者名を記入してください。',findings:[],evidence:[]};
+  const back=t=>String(t).replace(/¦/g,' ｜ ');
+  Object.values(res).forEach(v=>{v.findings.forEach(f=>{f.text=back(f.text);});(v.evidence||[]).forEach(e=>{e.text=back(e.text);});});
+  return {meta,eff:o,res,empty:empty&&!P.doc.unreadable};
+}
+
+// ============ サンプルの条件表（すべて架空。社名・金額はダミー） ============
+const DAY=86400000;
+function dstr(ms){const d=new Date(ms);return `${d.getUTCFullYear()}年${d.getUTCMonth()+1}月${d.getUTCDate()}日`;}
+function buildSample(kind,todayMs){
+  if(kind==='bad'){
+    return [{t:'title',x:'条件表（顧客紹介契約）'},
+      {t:'p',x:'株式会社サンプルパワー（以下「当社」という。）は、株式会社ダミー商事（以下「紹介店」という。）に対し、顧客紹介契約に基づき、下記の条件で紹介料を支払う。'},
+      {t:'table',rows:[['項目','内容'],
+        ['対象期間',`${dstr(todayMs-40*DAY)}から${dstr(todayMs+320*DAY)}まで`],
+        ['対象商材','電気供給サービス「サンプルでんき」'],
+        ['紹介料（ショット）','紹介店が紹介した顧客と当社との間で電気供給契約が成立した場合、1契約につき10000円を支払う。'],
+        ['紹介料（ストック）','当該顧客の月額電気料金の1.0％を、毎月支払う。'],
+        ['拡販支援金','紹介店の販売実績に応じて、拡販支援金として100,000円を、当社の判断により支払う。'],
+        ['顧客リスト','当社が顧客リストを提供し、紹介店が顧客に連絡できた場合、1件につき500円を支払う。'],
+        ['支払時期','別途協議の上、支払時期を定める。'],
+        ['違約金','紹介店に不正があった場合は、違約金として100,000円を支払うものとする。'],
+        ['備考','本件のNG件数は、ARPUを基準に当社が算定する。'],
+        ['媒介業務','紹介店は、媒介業務を行うにあたり、法令を遵守する。'],
+        ['申込み','お客様が申込みを行った場合、紹介店は、お客様の申し込み内容を確認する。']]},
+      {t:'p',x:'本条件通知書は、上記の日から適用する。条件表の内容を変更する場合は、別途通知する。'}];
+  }
+  return [{t:'title',x:'条件表（顧客紹介契約）'},
+    {t:'p',x:'株式会社サンプルパワー（以下「当社」という。）は、株式会社ダミー商事（以下「紹介店」という。）に対し、顧客紹介契約に基づき、下記の条件で紹介料を支払う。'},
+    {t:'table',rows:[['項目','内容'],
+      ['対象期間',`${dstr(todayMs+30*DAY)}から${dstr(todayMs+395*DAY)}まで`],
+      ['対象商材','電気供給サービス「サンプルでんき」'],
+      ['用語の定義','本条件表において「成約」とは、顧客と当社との間で電気供給契約が有効に成立し、供給が開始された場合をいう。'],
+      ['紹介料（ショット）','紹介店が紹介した顧客について成約した場合、1契約につき10,000円を支払う。'],
+      ['紹介料（ストック）','当該顧客の月額電気料金の1.0％を、毎月支払う。'],
+      ['販売支援金',`紹介店が、${dstr(todayMs+30*DAY)}から${dstr(todayMs+120*DAY)}までの間に、20件以上の契約を成約させた場合、50,000円を支払う。`],
+      ['支払時期','毎月末日までに確定した紹介料を、翌月末日までに、紹介店が指定する銀行口座へ振込により支払う。'],
+      ['戻入条件','契約が成立に至らなかった場合、または供給開始後6か月以内に解約された場合には、当社は当該契約にかかる紹介料を支払わない。既に支払済みの場合には、紹介店は、当社の請求日から30日以内に当該紹介料を返還する。'],
+      ['ストックの終了','原契約が終了（解約、解除、失効を含む。）した場合、当社は、終了日の属する月の翌月以降の紹介料を支払わない。'],
+      ['不正があった場合','紹介店が、虚偽の申込み、顧客の意思に反する申込みその他不正な手段により契約を成立させた場合、当社は当該契約にかかる紹介料を支払わず、既に支払済みの場合には、紹介店は、当社の請求日から30日以内に返還する。']]},
+    {t:'p',x:'本条件表は、上記の日から適用する。'}];
+}
+function sampleToDoc(S,name){
+  const blocks=[];let pn=0,tn=0;
+  S.forEach(b=>{if(b.t==='table'){tn++;b.rows.forEach((r,i)=>blocks.push({loc:`表${tn} 行${i+1}`,text:r.join(' ｜ '),cells:r}));}else{pn++;blocks.push({loc:`段落${pn}`,text:b.x});}});
+  return {name,kind:'docx',editable:true,blocks,warnings:[]};
+}
+
+// ============ 出力（Word・CSV・テキスト）。Wordは、外部ライブラリを使わず、自前で生成する ============
+const X=s=>String(s==null?'':s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'');
+const FONT='<w:rFonts w:ascii="Yu Gothic" w:hAnsi="Yu Gothic" w:eastAsia="Yu Gothic" w:cs="Yu Gothic"/>';
+function wRun(t,o){o=o||{};const rp=`<w:rPr>${FONT}${o.b?'<w:b/>':''}${o.c?`<w:color w:val="${o.c}"/>`:''}<w:sz w:val="${o.sz||20}"/><w:szCs w:val="${o.sz||20}"/></w:rPr>`;
+  const parts=String(t).split('\n');return parts.map((p,i)=>`<w:r>${rp}${i?'<w:br/>':''}<w:t xml:space="preserve">${X(p)}</w:t></w:r>`).join('');}
+function wPara(t,o){o=o||{};const pp=`<w:pPr>${o.keep?'<w:keepNext/>':''}<w:spacing w:before="${o.before||0}" w:after="${o.after==null?60:o.after}" w:line="${o.line||300}" w:lineRule="auto"/>${o.al?`<w:jc w:val="${o.al}"/>`:''}${o.ind?`<w:ind w:left="${o.ind}" w:hanging="${o.hang||0}"/>`:''}</w:pPr>`;return `<w:p>${pp}${t===''?'':wRun(t,o)}</w:p>`;}
+function wCell(inner,w,o){o=o||{};return `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${o.shade?`<w:shd w:val="clear" w:color="auto" w:fill="${o.shade}"/>`:''}<w:vAlign w:val="${o.va||'top'}"/></w:tcPr>${inner||wPara('')}</w:tc>`;}
+function wTable(rows,widths,o){o=o||{};const bd='<w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(k=>`<w:${k} w:val="single" w:sz="4" w:space="0" w:color="808080"/>`).join('')+'</w:tblBorders>';
+  const grid='<w:tblGrid>'+widths.map(w=>`<w:gridCol w:w="${w}"/>`).join('')+'</w:tblGrid>';
+  return `<w:tbl><w:tblPr><w:tblW w:w="${widths.reduce((a,b)=>a+b,0)}" w:type="dxa"/>${bd}<w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="40" w:type="dxa"/><w:left w:w="80" w:type="dxa"/><w:bottom w:w="40" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr>${grid}${rows.join('')}</w:tbl>`;}
+const wRow=(cells,o)=>`<w:tr>${o&&o.header?'<w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>':'<w:trPr><w:cantSplit/></w:trPr>'}${cells.join('')}</w:tr>`;
+function docxBlob(body){
+  const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr>${FONT}<w:sz w:val="20"/><w:szCs w:val="20"/><w:lang w:val="ja-JP" w:eastAsia="ja-JP"/></w:rPr></w:rPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>`;
+  return makeZip([['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'],
+    ['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
+    ['word/_rels/document.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+    ['word/document.xml',doc],['word/styles.xml',styles]]);
+}
+// ---- サンプル条件表のWord ----
+function sampleDocx(S){
+  let b='';S.forEach(x=>{if(x.t==='title')b+=wPara(x.x,{b:1,sz:28,al:'center',after:200});else if(x.t==='p')b+=wPara(x.x,{after:120});
+    else if(x.t==='table')b+=wTable(x.rows.map((r,i)=>wRow(r.map((c,j)=>wCell(wPara(c,{b:i===0,sz:20}),j===0?2200:7400,{shade:i===0?'E8ECF7':null})),{header:i===0})),[2200,7400])+wPara('',{after:120});});
+  return docxBlob(b);
+}
+// ---- 記入済みチェックリスト（原本の様式にそろえる） ----
+// model: {rows:[{id,sec,no,text,refs,opts:[[label,checked]],detail,ph}], remark, appendix:[{id,label,status,msgs}]|null}
+function checklistDocx(model){
+  const W=[700,4300,1300,3300];let b='';
+  b+=wPara(`最終改定日：${CL_DATE}`,{al:'right',sz:18,after:40});
+  b+=wPara('条件表に関するチェックリスト',{b:1,sz:30,al:'center',after:160});
+  b+=wPara('・'+CL_NOTE1,{sz:19,ind:200,hang:200,after:40})+wPara('・'+CL_NOTE2,{sz:19,ind:200,hang:200,after:160});
+  SECS.forEach(sec=>{
+    b+=wPara(sec.title,{b:1,sz:22,before:120,after:80,keep:1});
+    const rows=[wRow(['項番','チェック項目','チェック','詳細記入欄'].map((h,i)=>wCell(wPara(h,{b:1,sz:19,al:'center'}),W[i],{shade:'E8ECF7',va:'center'})),{header:true})];
+    model.rows.filter(r=>r.sec===sec.id).forEach(r=>{
+      const txt=r.text.replace(/。$/,'')+(r.refs&&r.refs.length?r.refs.map(n=>`（※${n}）`).join(''):'')+'。';
+      rows.push(wRow([wCell(wPara(String(r.no),{b:1,sz:19,al:'center'}),W[0],{va:'center'}),wCell(wPara(txt,{sz:19}),W[1]),
+        wCell(r.opts.map(([l,c])=>wPara(`${c?'☑':'☐'} ${l}`,{sz:19,after:20})).join(''),W[2]),
+        wCell(wPara(r.detail||r.ph||'',{sz:r.detail?19:16,c:r.detail?null:'666666'}),W[3])]));});
+    b+=wTable(rows,W);
+    const nn=NOTES[sec.id];if(nn)Object.keys(nn).forEach(k=>{b+=wPara(`※${k}　${nn[k]}`,{sz:17,ind:420,hang:420,after:30,before:k==='1'?80:0});});
+  });
+  b+=wPara('備考欄',{b:1,sz:22,before:200,after:80,keep:1});
+  b+=wTable([wRow([wCell(wPara(model.remark||'',{sz:19}),9600)])],[9600]);
+  b+=wPara('以上',{al:'right',before:120,after:0});
+  if(model.appendix){
+    b+='<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+    b+=wPara('別紙　ツールによる事前チェックの結果（参考）',{b:1,sz:24,after:80});
+    b+=wPara(`対象ファイル：${model.fileName||''}　／　チェック日：${model.date}${model.who?'　／　'+model.who:''}　／　本ツールは、AIではなく、ルールによる簡易チェックです。`,{sz:17,after:120,c:'666666'});
+    const W2=[700,1500,7400];
+    const rows=[wRow(['項番','ツールの判定','指摘の内容・確認結果'].map((h,i)=>wCell(wPara(h,{b:1,sz:18,al:'center'}),W2[i],{shade:'E8ECF7'})),{header:true})];
+    model.appendix.forEach(a=>rows.push(wRow([wCell(wPara(a.id,{sz:18,al:'center'}),W2[0]),wCell(wPara(a.label,{sz:18}),W2[1]),wCell(wPara(a.msgs.join('\n'),{sz:17}),W2[2])])));
+    b+=wTable(rows,W2);
+  }
+  return docxBlob(b);
+}
+// ---- CSV・テキスト ----
+const csvQ=v=>{let s=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
+function downloadBlob(blob,name){const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500);}
+function downloadText(text,name,type){downloadBlob(new Blob(['\ufeff'+text],{type:type||'text/csv;charset=utf-8'}),name);}
+
+const QA=[{"id": "f01", "cat": "fee", "q": "対価の記載は必要ですか。", "a": ["金銭のやり取りがある取引では、対価とその計算方法、支払時期等を明確にする必要があります。", "※ 税別・税込、締日・支払日、返金や戻入条件も確認してください。"], "tag": "要確認 / 研修資料", "src": "法務FAQシステム", "rel": ["2-3", "2-9"]}, {"id": "f02", "cat": "fee", "q": "当社が紹介または媒介をする場合、紹介料の返還条項では、どのような表現に注意すればよいですか？", "a": ["【結論】相手方またはキャリアの一方的な判断だけで紹介料の返還義務が生じる内容は、慎重に確認してください。", "【条件・例外】返還対象となる不適正行為、判断基準、対象期間、返還範囲が明確であることが重要です。", "【次に行うこと】客観的に確認できる条件、通知・説明の手続、異議申立ての余地を検討してください。", "【判断できない場合】具体的な条文案を添えてH-Powerホールディングス法務部へ相談してください。"], "tag": "公式FAQ", "src": "法務FAQシステム", "rel": ["2-6", "2-8", "2-9"]}, {"id": "f03", "cat": "fee", "q": "顧客紹介契約が終了した後も、紹介料を支払い続ける条件を入れてよいですか？", "a": ["【結論】紹介料の支払いは、紹介契約が存続していることを前提とする運用が基本とされています。契約終了後の支払い継続は例外として検討してください。", "【条件・例外】事業上の必要性、対象顧客の特定、個別管理の可否、他の紹介店との条件差、稟議・承認要否を整理する必要があります。", "【次に行うこと】支払対象、期間、終了条件、管理方法、例外とする理由を明示してください。", "【判断できない場合】事業部の方針と承認状況を整理し、H-Powerホールディングス法務部へ相談してください。"], "tag": "公式FAQ", "src": "法務FAQシステム", "rel": ["2-7"]}, {"id": "f04", "cat": "fee", "q": "紹介条件書の違約金条項を削除してもよいですか？", "a": ["【結論】元契約で違約金をどの条項・条件で担保しているかを確認したうえで、削除可否を検討します。", "【条件・例外】根拠が不明瞭な場合でも直ちに削除せず、元契約と条件書の整合、標準運用、違約金を置く実務上の目的を確認してください。", "【次に行うこと】関連条項、違約金の対象行為・金額・目的、他案件の標準条件を整理してください。", "【判断できない場合】削除案と元契約を添えてH-Powerホールディングス法務部へ相談してください。"], "tag": "公式FAQ", "src": "法務FAQシステム", "rel": ["2-8"]}, {"id": "f05", "cat": "fee", "q": "当社が紹介または媒介をする場合、類似する商材の紹介や取扱いを制限する条項は、受け入れてもよいですか？", "a": ["【結論】類似商材の紹介・取扱いを制限する条項は、グループ全体の事業活動や管理負担に影響するため慎重に判断してください。", "【条件・例外】制限対象、期間、地域、商材範囲、違反時の責任、対価とのバランスを確認する必要があります。", "【次に行うこと】現在・将来扱う商材への影響、実務上管理できる条件か、当該条項を受け入れることに合理的な理由があるかといった点を事業部で確認してください。", "【判断できない場合】事業部の判断と影響範囲を整理し、H-Powerホールディングス法務部へ相談してください。"], "tag": "公式FAQ", "src": "法務FAQシステム", "rel": []}, {"id": "f06", "cat": "fee", "q": "代理店向けの支援金等について、相手先ごとに条件が異なる条件表を作成したい場合、どのような点に注意すればよいですか？", "a": ["支払期間や金額等、相手先ごとに可変とする項目がある場合は、その可変箇所を条件表上に明示的に記載してください。", "ベースとなるひな形を使い回す場合でも、日付や条件が相手先ごとに変わる部分がどこかを法務部に伝えていただくことで、条項の記載方法（定義の仕方）についての確認・提案を受けられます。"], "tag": "要確認 / メール事例", "src": "法務FAQシステム", "rel": ["2-1", "2-2", "2-4"]}, {"id": "f07", "cat": "fee", "q": "既に締結済みの業務委託契約について、手数料の算定方法や条件を変更したい場合、どのように進めればよいですか？", "a": ["条件変更の内容を覚書としてまとめ、リーガルチェック依頼として法務案件申請システムから申請してください。", "稟議と連動する場合は、稟議書に記載した金額・条件と、覚書に記載する内容が一致しているかを事前にご確認ください。金額の記載漏れ（内訳の一部が反映されていない等）は、稟議側の修正が必要になることがあります。"], "tag": "要確認 / メール事例", "src": "法務FAQシステム", "rel": ["2-10"]}, {"id": "f08", "cat": "fee", "q": "代理店契約を解約したいが、相手方と連絡が取れない（郵送も不達、メールも返信なし）場合、どうすればよいですか？", "a": ["このような場合は、法務相談として、通知・送達方法の代替手段（内容証明郵便の活用、契約書の解除条項に基づく解除の可否等）や、通知書・催告書の文案作成について法務部へご相談ください。", "相談時には、これまでの連絡状況（送付を試みた日付、返送された経緯、メールでの連絡状況等）を時系列で整理して共有すると、対応方針の検討がスムーズになります。"], "tag": "要確認 / メール事例", "src": "法務FAQシステム", "rel": []}, {"id": "f09", "cat": "fee", "q": "代理店との媒介店契約を電子契約（GMOサイン等）で締結しようとしたところ、相手方から「取引先として登録されていない」と言われました。どうすればよいですか？", "a": ["電子契約プラットフォーム上で契約を締結するには、事前に相手方が取引先として登録されている必要がある場合があります。", "この場合、履歴事項全部証明書やお得意様登録票等、相手方の登録に必要な書類の提出が必要になりますので、契約締結を急ぐ案件では、電子契約に進む前に相手方の登録状況を確認しておくことをお勧めします。"], "tag": "要確認 / メール事例", "src": "法務FAQシステム", "rel": []}, {"id": "f10", "cat": "fee", "q": "取引先と締結する「個人情報の取扱いに関する契約書」について、適用範囲や保護義務の条項を相手方から修正提案された場合、どのような視点で確認すればよいですか？", "a": ["主に次の2点を確認します。", "・適用範囲：どの契約（原契約・個別契約・覚書等）に基づいて授受される個人情報を対象とするかが明確になっているか", "・保護義務：自社（および自社グループ）が個人情報を目的外利用しないことが明記されているか、グループ会社による共同利用が想定されている場合はその旨が反映されているか", "相手方からの修正提案が、契約の本来の目的（顧客紹介契約の履行等）に照らして必要な範囲に収まっているかを確認したうえで、問題がなければ受け入れる、という流れになります。"], "tag": "要確認 / メール事例", "src": "法務FAQシステム", "rel": []}, {"id": "f11", "cat": "req", "q": "会社の雛形を変更せずに使う場合もリーガルチェックが必要ですか？", "a": ["【結論】会社の雛形を変更せずに使用する場合、リーガルチェックは不要です。", "【条件・例外】最新版の正式な会社雛形を、定められた使い方の範囲内で使用していることを確認してください。変更を加える場合は扱いが異なります。", "【次に行うこと】雛形との差分がないことを確認し、必要な手続きを進めてください。", "【判断できない場合】変更に当たるか不明な箇所があれば、H-Powerホールディングス法務部へ相談してください。"], "tag": "公式FAQ", "src": "法務FAQシステム", "rel": ["1-1"]}, {"id": "f12", "cat": "req", "q": "会社の雛形を変更して使う場合はどうすればよいですか？", "a": ["【結論】会社雛形を変更して使用する場合は、変更箇所を対象としてリーガルチェックを依頼してください。", "【条件・例外】媒介店契約書の変更は、所定の変更覚書を使用するルールが示されています。", "【次に行うこと】変更箇所を明確にし、当該変更に対する事業部としての判断を示して依頼してください。その際、契約書に関するチェックリストも添付してください。", "【判断できない場合】どこまでが変更箇所か判断できない場合は、H-Powerホールディングス法務部へ相談してください。"], "tag": "公式FAQ", "src": "法務FAQシステム", "rel": ["1-1"]}, {"id": "f13", "cat": "req", "q": "契約書ではない「覚書」や「合意書」もリーガルチェックが必要ですか？", "a": ["【結論】必要です。文書名にかかわらず、相手方との契約内容を定める書面は原則としてリーガルチェックの対象です。", "【条件・例外】一般的な内容にとどまる反社会的勢力排除の誓約書など、リーガルチェックに関するガイドライン中の一覧で個別に例外が定められているものがあります。", "【次に行うこと】名称ではなく内容を確認し、覚書・合意書・誓約書・同意書等も要否一覧に照らしてください。", "【判断できない場合】契約内容を定める書面か不明な場合は、H-Powerホールディングス法務部へ相談してください。"], "tag": "公式FAQ", "src": "法務FAQシステム", "rel": []}, {"id": "f14", "cat": "req", "q": "リーガルチェックを依頼する前に、最初に何を確認すればよいですか？", "a": ["【結論】まず案件内容を把握・整理し、要否一覧に照らしてリーガルチェックの対象かを事業部で判断してください。", "【条件・例外】判断が付かない場合は依頼して差し支えありませんが、判断自体を省略して全件を機械的に依頼する運用ではありません。", "【次に行うこと】契約内容、実施予定事項、関係者、スケジュール、懸念点を整理してください。", "【判断できない場合】H-Powerホールディングス法務部へ相談してください。"], "tag": "公式FAQ", "src": "法務FAQシステム", "rel": []}, {"id": "f15", "cat": "req", "q": "案件の内容を詳しく知らない担当者が、代わりにリーガルチェックを依頼してもよいですか？", "a": ["【結論】案件内容を理解している人が依頼してください。", "【条件・例外】形式上の申請者と実務担当者が異なる場合でも、案件内容を確認・整理し、法務からの質問に回答できる体制が必要です。", "【次に行うこと】実務担当者と前提・契約条件・懸念点を共有したうえで依頼してください。", "【判断できない場合】申請体制についてH-Powerホールディングス法務部へ相談してください。"], "tag": "公式FAQ", "src": "法務FAQシステム", "rel": ["1-4"]}, {"id": "f16", "cat": "req", "q": "契約書の誤字・数値・体裁も法務部が確認してくれますか？", "a": ["【結論】誤字脱字、数値・数式、事実関係、体裁は事業部の責任で事前に確認・修正してください。法務部のリーガルチェック対象ではありません。", "【条件・例外】AIによる事前チェックは有効ですが、最終確認は人が行ってください。", "【次に行うこと】正確な日本語、金額、日付、計算、表記ゆれ、添付資料との整合を確認してください。", "【判断できない場合】法的な論点と事実確認の切り分けが難しい場合は、H-Powerホールディングス法務部へ相談してください。"], "tag": "公式FAQ", "src": "法務FAQシステム", "rel": ["3-1"]}, {"id": "f17", "cat": "req", "q": "リーガルチェックの依頼文には何を書き、何を添付すればよいですか？", "a": ["【結論】案件を知らない第三者にも理解できるよう、取引・実施内容、前提条件、重要条件、懸念点、事業部の対応方針を過不足なく記載し、必要資料を添付してください。", "【条件・例外】依頼内容と契約書の金額・期間・業務範囲・役割分担等を一致させてください。", "【次に行うこと】Grp法務案件申請フォームのヘルプも参照し、契約書と関係資料をそろえてください。", "【判断できない場合】不足資料や記載項目が不明な場合は、H-Powerホールディングス法務部へ相談してください。"], "tag": "公式FAQ", "src": "法務FAQシステム", "rel": []}, {"id": "f18", "cat": "req", "q": "急ぎでリーガルチェックを回答してほしい場合はどうすればよいですか？", "a": ["【結論】案件の内容・性質に応じて十分な期間を確保してください。例外的に早期回答が必要な場合は、その理由と依頼がその日になった理由を明記してください。", "【条件・例外】急ぎの案件を特別扱いするには、他の案件への影響を踏まえた合理的な理由が必要です。", "【次に行うこと】希望期限、期限の根拠、遅延理由、影響範囲を依頼文に記載してください。", "【判断できない場合】期限設定についてH-Powerホールディングス法務部へ早めに相談してください。"], "tag": "公式FAQ", "src": "法務FAQシステム", "rel": []}, {"id": "f19", "cat": "req", "q": "リーガルチェックを依頼する前に、上長の確認は必要ですか？", "a": ["【結論】必要です。契約書と依頼内容について、内容を理解しているMGR以上の上長の確認を必ず受けてください。", "【条件・例外】担当者だけで判断せず、事業部の所属としての判断を行う必要があります。", "【次に行うこと】確認を依頼した上長を、リーガルチェック依頼の『関連者』欄に記載してください。", "【判断できない場合】適切な確認者が不明な場合は、所属内またはH-Powerホールディングス法務部へ確認してください。"], "tag": "公式FAQ", "src": "法務FAQシステム", "rel": ["3-3"]}, {"id": "f20", "cat": "req", "q": "リーガルチェックを依頼した案件が中止になった場合も、法務部への連絡は必要ですか？", "a": ["【結論】必要です。契約締結や実施に至らなかった場合も、案件の進捗・結果を法務部へ連絡してください。", "【条件・例外】例として、交渉終了後に稟議を起案した、条件が折り合わず見送った、などの結果を連絡します。", "【次に行うこと】案件の状況と結果を、依頼済み案件のメールに追記・連絡してください。", "【判断できない場合】連絡方法が不明な場合は、H-Powerホールディングス法務部へ確認してください。"], "tag": "公式FAQ", "src": "法務FAQシステム", "rel": []}, {"id": "f21", "cat": "req", "q": "リーガルチェックを依頼するとき、契約書に関するチェックリストの添付は必要ですか？", "a": ["【結論】契約書のリーガルチェックを依頼する際は、契約内容を確認したうえで、原則として契約書に関するチェックリストを添付してください。", "【条件・例外】『契約書』という名称に限らず、覚書・合意書・規約・誓約書等、相手方との契約内容を定める書面が対象です。資料で個別に除外・添付不要とされた場合は例外です。", "【次に行うこと】全項目を確認し、『いいえ』『その他』の懸念は備考欄に記載してください。", "【判断できない場合】H-Powerホールディングス法務部へ相談してください。"], "tag": "公式FAQ", "src": "法務FAQシステム", "rel": []}, {"id": "f22", "cat": "req", "q": "所属内で同じ内容の確認をしている場合、契約書チェックリストを省略できますか？", "a": ["【結論】各所属のルールで、契約書チェックリストと同様の事項を確認している場合は、添付を省略できます。", "【条件・例外】リーガルチェックの依頼時に、所属内で同等の確認を実施している旨を記載してください。チェック項目に照らして通常のチェックリストが適切でない契約も対象外となる場合があります。", "【次に行うこと】確認項目が同等であることと、実際に確認済みであることを明記してください。", "【判断できない場合】代替確認で足りるかH-Powerホールディングス法務部へ相談してください。"], "tag": "公式FAQ", "src": "法務FAQシステム", "rel": []}, {"id": "f23", "cat": "req", "q": "生成AIを使ってリーガルチェックの依頼文を事前確認してもよいですか？", "a": ["【結論】可能な範囲で生成AIを活用した事前確認が推奨されています。ただし、最終的には必ず人が内容を確認してください。AIのスコアは目安であり、低いことだけで依頼不可にはなりません。", "【条件・例外】資料にはGPTs『リーガル依頼チェッカー』とAiSalonが案内されていますが、現在の有効性・利用対象は登録前の確認が必要です。", "【次に行うこと】依頼内容の明瞭性、契約書との一致、懸念・対応方針をAIで確認し、人が原文と照合してください。", "【判断できない場合】AIの出力ではなく、H-Powerホールディングス法務部の判断を優先してください。"], "tag": "公式FAQ", "src": "法務FAQシステム", "rel": ["3-2"]}, {"id": "f24", "cat": "req", "q": "生成AIに契約書や依頼文を入力するとき、機密情報や個人情報を入れてもよいですか？", "a": ["【結論】入力前に、光通信グループの生成AIサービス利用ガイドラインを必ず確認し、そのルールに従ってください。機密情報・個人情報の入力は問題となり得ます。", "【条件・例外】利用するAIサービスや所属の環境により、入力できる情報や利用条件が異なる可能性があります。", "【次に行うこと】利用サービス、入力情報の区分、必要なマスキング、利用可否を社内ガイドラインで確認し、最終確認は人が行ってください。", "【判断できない場合】情報を入力せず、情報セキュリティ担当またはH-Powerホールディングス法務部へ相談してください。"], "tag": "公式FAQ", "src": "法務FAQシステム", "rel": ["3-2"]}, {"id": "f25", "cat": "req", "q": "法務部への相談は、口頭やチャットで直接聞いてもよいですか？", "a": ["口頭・チャット等で先に内容を相談すること自体は問題ありませんが、ご相談は必ず「案件」として法務案件申請システム（legalrm）から正式に申請してください。", "非公式なやり取りのみで終わらせてしまうと、案件として記録・管理されず、後から経緯を追えなくなってしまいます。担当者と口頭で調整中の場合も、その旨を申請内容に記載したうえで、必ず申請を行ってください。"], "tag": "要確認 / メール事例", "src": "法務FAQシステム", "rel": []}, {"id": "f26", "cat": "req", "q": "リーガルチェックを依頼する際、事業部としてはどこまで整理して申請すればよいですか？", "a": ["契約書等の書面データに加えて、「事業部としての認識・懸念点」を明記して申請してください。", "例えば、「一般的な条項追加と認識しているが、雛形全体との整合性を含めて確認してほしい」等、事業部側で既に検討した内容を記載いただくことで、確認の論点が明確になり、スムーズな回答につながります。"], "tag": "要確認 / メール事例", "src": "法務FAQシステム", "rel": []}, {"id": "f27", "cat": "req", "q": "契約書に関するチェックリストは、どのように使えばよいですか？", "a": ["契約書のリーガルチェックを依頼する際は、所定の「契約書に関するチェックリスト」を確認・添付のうえ申請してください。", "チェックリストに記載したコメントについては、法務部から個別に回答がありますので、事業部側の懸念点はチェックリスト上に具体的に記載しておくと、論点の見落としを防げます。"], "tag": "要確認 / メール事例", "src": "法務FAQシステム", "rel": []}, {"id": "f28", "cat": "req", "q": "リーガルチェック済みの書面を再修正した場合、どの案件番号で連絡すればよいですか？", "a": ["【結論】原則として、その書面をリーガルチェックした案件番号・スレッドに続けて連絡してください。", "【条件・例外】別案件で連絡すると、法務側で最終版や修正履歴を追えなくなるおそれがあります。複数書面がある場合は、書面ごとの案件番号を明示します。", "【次に行うこと】変更点、最終版ファイル、対象の案件番号をそろえて連絡してください。", "【判断できない場合】案件番号が不明な場合はH-Powerホールディングス法務部へ確認してください。"], "tag": "公式FAQ", "src": "法務FAQシステム", "rel": []}, {"id": "f29", "cat": "req", "q": "リーガルチェック済みの書面から内容が変わった場合、再度リーガルチェックが必要ですか？", "a": ["【結論】条項、当事者、契約期間、金額、保証人、添付資料、リスク配分など、契約内容に影響する変更は再確認が必要となる可能性が高いです。", "【条件・例外】誤字や体裁など、合意内容に影響しない軽微な修正だけであれば、再確認不要となる場合があります。", "【次に行うこと】前回確認版と最終版の差分を明示し、元の案件番号で再確認要否を問い合わせてください。", "【判断できない場合】変更点を示してH-Powerホールディングス法務部へ確認してください。"], "tag": "公式FAQ", "src": "法務FAQシステム", "rel": ["2-10"]}, {"id": "f30", "cat": "appr", "q": "契約締結日は、実際に締結する日より前の日付にしてもよいですか？", "a": ["【結論】契約締結日は、原則として実際に署名・押印または電子締結を行う日付に合わせてください。", "【条件・例外】過去から効力を持たせる必要がある場合は、締結日を過去日にするのではなく、効力発生日・適用開始日を別に定める方法を検討します。既に取引が始まっている場合は、承認状況も含め個別確認が必要です。", "【次に行うこと】実際の締結予定日、取引開始日、希望する適用開始日、稟議状況を整理してください。", "【判断できない場合】締結前にH-Powerホールディングス法務部と決裁者へ相談してください。"], "tag": "公式FAQ", "src": "法務FAQシステム", "rel": ["2-10"]}, {"id": "f31", "cat": "appr", "q": "稟議未可決の状態で契約締結できますか。", "a": ["できません。法人としての意思が決定しておらず、意思表示を行うべき状態ではありません。", "※ 先方への合意回答や業務開始も避けてください。"], "tag": "要確認 / 研修資料", "src": "法務FAQシステム", "rel": ["2-10"]}, {"id": "f32", "cat": "appr", "q": "バックデートの稟議起案が厳しく管理されるのはなぜですか。", "a": ["法人としての意思決定前に契約上の意思表示をしたことになるためです。", "※ 締結予定日から逆算して余裕をもって起案してください。"], "tag": "要確認 / 研修資料", "src": "法務FAQシステム", "rel": ["2-10"]}, {"id": "f33", "cat": "appr", "q": "稟議にはどのような内容を記載すべきですか。", "a": ["何を、どのような目的で実施するのかを正確に記載します。", "※ 契約書、取引概要、金額、期間、リスクが一致するようにしてください。"], "tag": "要確認 / 研修資料", "src": "法務FAQシステム", "rel": ["2-2"]}, {"id": "f34", "cat": "appr", "q": "稟議書の内容と契約書の記載内容が一致していない場合、どうなりますか？", "a": ["審査時に不備として指摘され、保留扱いとなります（例：稟議上は契約延長期間が3年となっているが、契約書上は1年と記載されている等）。", "このような不一致は、稟議事務局への確認を経て解消されるため、捺印申請前に稟議内容と契約書の記載を突き合わせておくことをお勧めします。"], "tag": "要確認 / メール事例", "src": "法務FAQシステム", "rel": []}, {"id": "f35", "cat": "appr", "q": "契約書の記載内容（契約期間等）を、稟議で承認された内容から変更したい場合はどうすればよいですか？", "a": ["契約期間の変更等、稟議の内容に関わる修正は「稟議修正事項」に該当します。", "契約書側の修正だけでなく、修正稟議を別途起案していただく必要があります。あわせて、社名変更等、他にも修正すべき点があれば、後から分かりやすいようまとめて稟議に反映しておくことをお勧めします。"], "tag": "要確認 / メール事例", "src": "法務FAQシステム", "rel": []}, {"id": "c01", "cat": "cl", "q": "条件表のリーガルチェックを依頼するとき、何を添付しますか？", "a": ["条件表の内容を必ず確認したうえで、本チェックリストを添付します。", "条件表のファイルは、編集可能なもの（Word、Excel等）で添付します（1-2）。", "「既に使用している類似の条件表が存在する」場合は類似の条件表（1-1）、「原契約が存在している」場合は原契約のファイル（1-3）も添付します。"], "tag": "チェックリスト", "src": "条件表に関するチェックリスト（最終改定日：2026年11月24日）", "rel": ["1-1", "1-2", "1-3"]}, {"id": "c02", "cat": "cl", "q": "定型的なフォーマットの条件表も、リーガルチェックが必要ですか？", "a": ["チェックリストの冒頭に、「定型的なフォーマットの条件表については、リーガルチェックは不要です」と記載されています。", "何が「定型的なフォーマット」に当たるかは、このチェックリストには記載がありません。判断できない場合は、法務へご確認ください。"], "tag": "チェックリスト", "src": "条件表に関するチェックリスト（最終改定日：2026年11月24日）", "rel": []}, {"id": "c03", "cat": "cl", "q": "「ショット」と「ストック」は、何が違いますか？", "a": ["ショット：成果ごとに一回限りの支払。", "ストック：継続的な支払。", "ショットの場合は、契約キャンセルによる不支払や早期解約を理由とする戻入条件等を定め（2-6）、ストックの場合は、原契約の終了時等に支払が終了する旨を定めます（2-7）。"], "tag": "チェックリスト", "src": "条件表に関するチェックリスト（最終改定日：2026年11月24日）", "rel": ["2-6", "2-7"]}, {"id": "c04", "cat": "cl", "q": "なぜ、ショットの手数料には戻入条件が必要なのですか？（2-6の※5）", "a": ["当社が支払う手数料の原資は、商材契約の代金（当社が商材の提供元の場合）または商材の提供元からの手数料（当社が代理店の場合）です。", "商材契約が早期解約されるケースでは、当社は手数料の原資を得られなくなったり、商材の提供元に手数料を返還する必要性が生じたりします。", "そのため、当社が支払う手数料がショットの場合には、戻入条件を定めることが原則となります。"], "tag": "チェックリスト", "src": "条件表に関するチェックリスト（最終改定日：2026年11月24日）", "rel": ["2-6"]}, {"id": "c05", "cat": "cl", "q": "数式によらず、当社の判断で手数料の金額が変わり得る場合はどうしますか？（2-2の※2）", "a": ["2-2は「いいえ」にチェックし、その理由を記載します。", "手数料の金額は、金額・料率・計算式などで条件表上に定めておくことが望ましいといえます。"], "tag": "チェックリスト", "src": "条件表に関するチェックリスト（最終改定日：2026年11月24日）", "rel": ["2-2"]}, {"id": "c06", "cat": "cl", "q": "具体的な数値目標がない「拡販支援金」等は、どうしますか？（2-4の※3）", "a": ["2-4は「いいえ」にチェックし、その事情を記載します。", "支払う金銭と、具体的な成果（件数・金額・期間などの数値目標）が対応しているかを確認してください。"], "tag": "チェックリスト", "src": "条件表に関するチェックリスト（最終改定日：2026年11月24日）", "rel": ["2-4"]}, {"id": "c07", "cat": "cl", "q": "顧客リストの提供や商談設定を支払条件にしてもよいですか？（2-5の※4）", "a": ["顧客リストが提供されたこと、当社が顧客に対して連絡できたこと、商談が設定されたこと等を支払条件とすることは、必ずしも否定されません。", "ただし、商材の成約率および解約率も踏まえ、手数料は適切な水準に設定する必要があります。"], "tag": "チェックリスト", "src": "条件表に関するチェックリスト（最終改定日：2026年11月24日）", "rel": ["2-5"]}, {"id": "c08", "cat": "cl", "q": "「客観的に明確」とは、どういうことですか？（2-1の※1）", "a": ["社内用語等が説明なく使用されているものは不可です。", "社内用語・略語は、条件表の中で定義するか、一般に通じる言葉に置き換えてください。"], "tag": "チェックリスト", "src": "条件表に関するチェックリスト（最終改定日：2026年11月24日）", "rel": ["2-1"]}, {"id": "c09", "cat": "cl", "q": "不正を理由とする戻入条件を定めるときの注意は？（2-8の※6）", "a": ["顧客紹介契約および斡旋契約に基づく条件表における不正を理由とする「違約金」については、契約書上の根拠が明確ではないことから、規定しません。", "不正があった場合は、「戻入（返還）」の条件として定めます。", "※法務FAQシステムの「紹介条件書の違約金条項を削除してもよいですか？」（旧回答）は、「直ちに削除せず、元契約との整合を確認する」趣旨です。最新のチェックリスト（2026年11月24日改定）の記載を優先し、判断できない場合は法務へご相談ください。"], "tag": "チェックリスト", "src": "条件表に関するチェックリスト（最終改定日：2026年11月24日）", "rel": ["2-8"]}, {"id": "c10", "cat": "cl", "q": "対象期間が、すでに開始している場合はどうしますか？（2-10の※7）", "a": ["会社の正式な意思決定は稟議を経て行われます。稟議およびその前提となるリーガルチェックの完了前に代理店を稼働させることは、社内ルールに違反します。", "2-10を「いいえ」とする場合は、理由および再発防止策を記入します。", "対象期間（適用開始日）は、稟議・リーガルチェック完了後の日付（未来日）に設定してください。"], "tag": "チェックリスト", "src": "条件表に関するチェックリスト（最終改定日：2026年11月24日）", "rel": ["2-10"]}, {"id": "c11", "cat": "cl", "q": "既存の条件表で獲得済みの案件の条件を変更する場合は？（2-10の※8）", "a": ["既存の条件表に基づき、既に相手方が獲得した案件について、手数料その他の条件を変更する場合には、相手方との合意が必要となります。"], "tag": "チェックリスト", "src": "条件表に関するチェックリスト（最終改定日：2026年11月24日）", "rel": ["2-10"]}, {"id": "c12", "cat": "cl", "q": "誤植、表記揺れのチェックとは、どのようなものですか？（3-1の※1）", "a": ["例えば、顧客紹介契約の条件表であるにもかかわらず「媒介業務」という文言があることや、「条件表」と「条件通知書」の文言が統一されずに使用されていることが、チェック対象として挙げられています。", "誤字・数値・体裁などは事業部の責任で確認します（法務FAQシステム「契約書の誤字・数値・体裁も法務部が確認してくれますか？」参照）。"], "tag": "チェックリスト", "src": "条件表に関するチェックリスト（最終改定日：2026年11月24日）", "rel": ["3-1"]}, {"id": "c13", "cat": "cl", "q": "チェックリストの「AIによるチェック」（3-2）は、何をすればよいですか？", "a": ["本チェックリストの各項目について、AIによるチェックを実施し、使用したAIを記入します。", "本ツールは、AIではなく、ルールによる簡易チェックです。AIでのチェックを行った場合は、使用したAIを記入してください。", "AIに条件表を入力するときは、社内の生成AI利用ガイドライン（機密情報・個人情報の入力ルール）を確認してください。"], "tag": "チェックリスト", "src": "条件表に関するチェックリスト（最終改定日：2026年11月24日）", "rel": ["3-2"]}, {"id": "c14", "cat": "cl", "q": "「上長の確認」（3-3）は、誰の確認が必要ですか？", "a": ["チェックリストの各項目について、上長の確認を経ます。「はい」の場合は確認者名、「いいえ」の場合は理由を記入します。", "法務FAQシステムでは、契約書と依頼内容について内容を理解しているMGR以上の上長の確認を受け、依頼の「関連者」欄に記載するとされています。"], "tag": "チェックリスト", "src": "条件表に関するチェックリスト（最終改定日：2026年11月24日）", "rel": ["3-3"]}, {"id": "c15", "cat": "cl", "q": "チェックリストの「対象外」は、どの項目で選べますか？", "a": ["2-6（ショットの戻入条件）と、2-7（ストックの支払終了）です。", "手数料がショットのみの場合は2-7、ストックのみの場合は2-6を「対象外」とします。"], "tag": "チェックリスト", "src": "条件表に関するチェックリスト（最終改定日：2026年11月24日）", "rel": ["2-6", "2-7"]}, {"id": "c16", "cat": "tool", "q": "このツールは、どこまでチェックできますか？", "a": ["条件表の文章から判定できるもの（支払時期、戻入条件、ストックの支払終了、不正戻入、違約金、対象期間の開始日、表記ゆれなど）を、ルールで点検します。", "「原契約の有無」「上長の確認」など、文章から判定できない項目は、依頼者が入力します。", "結果は参考です。見落とし・誤検知があり得ます。最終的な判断は、依頼者と法務部で行ってください。", "条件表の内容は、お使いのパソコンのブラウザの中だけで処理され、外部には送信されません。"], "tag": "チェックリスト", "src": "条件表に関するチェックリスト（最終改定日：2026年11月24日）", "rel": []}, {"id": "e01", "cat": "ex", "q": "【参考例】支払時期の書き方", "a": ["「当社は、毎月末日までに確定した成果にかかる手数料を、翌月末日までに、○○が指定する銀行口座に振込により支払う。」", "ポイント：締め日、支払日、支払方法を明記します。「別途協議」「随時」は避けます。"], "tag": "参考例", "src": "本ツール（参考例。法務確認済みの文言ではありません）", "rel": ["2-3"]}, {"id": "e02", "cat": "ex", "q": "【参考例】ショットの戻入条件（キャンセル・早期解約）の書き方", "a": ["「○○が紹介した顧客の契約が、契約成立後○か月以内に解約された場合、または契約が成立に至らなかった場合には、当社は当該契約にかかる手数料を支払わない。既に支払済みの場合には、○○は、当社の請求日から○日以内に当該手数料を返還する。」", "ポイント：不支払となる場合、戻入となる解約の期間、戻入金額の支払時期（2-9）をそろえて定めます。"], "tag": "参考例", "src": "本ツール（参考例。法務確認済みの文言ではありません）", "rel": ["2-6", "2-9"]}, {"id": "e03", "cat": "ex", "q": "【参考例】ストックの支払終了の書き方", "a": ["「原契約が終了（解約、解除、失効を含む。）した場合、当社は、終了日の属する月の翌月以降の手数料を支払わない。」", "ポイント：「原契約の終了時等に支払が終了する」ことを明記します。"], "tag": "参考例", "src": "本ツール（参考例。法務確認済みの文言ではありません）", "rel": ["2-7"]}, {"id": "e04", "cat": "ex", "q": "【参考例】不正を理由とする戻入の書き方", "a": ["「○○が、虚偽の申込み、顧客の意思に反する申込みその他不正な手段により契約を成立させた場合、当社は当該契約にかかる手数料を支払わない。既に支払済みの場合には、○○は、当社の請求日から○日以内に当該手数料を返還する。」", "ポイント：「違約金」ではなく「戻入（返還）」として定めます（顧客紹介契約・斡旋契約。※6）。"], "tag": "参考例", "src": "本ツール（参考例。法務確認済みの文言ではありません）", "rel": ["2-8", "2-9"]}, {"id": "e05", "cat": "ex", "q": "【参考例】数値目標のある支援金の書き方", "a": ["「○○が、○年○月○日から○年○月○日までの間に、○件以上の契約を成立させた場合、当社は、○○に対し、販売支援金として○円を支払う。」", "ポイント：件数・期間・金額を具体的に定め、成果と支払う金銭を対応させます（2-4）。"], "tag": "参考例", "src": "本ツール（参考例。法務確認済みの文言ではありません）", "rel": ["2-4"]}, {"id": "e06", "cat": "ex", "q": "【参考例】用語の定義の書き方", "a": ["「本条件表において『成約』とは、顧客と当社との間で○○契約が有効に成立し、かつ○○の条件を満たした場合をいう。」", "ポイント：「成約」「獲得」「稼働」など、支払の基準となる言葉は、定義を置きます（2-1）。"], "tag": "参考例", "src": "本ツール（参考例。法務確認済みの文言ではありません）", "rel": ["2-1"]}, {"id": "e07", "cat": "ex", "q": "【参考例】対象期間の書き方", "a": ["「本条件表は、○年○月○日から適用する。」", "ポイント：適用開始日は、稟議・リーガルチェック完了後の日付（未来日）にします。過去日にさかのぼる記載は避けます（2-10）。"], "tag": "参考例", "src": "本ツール（参考例。法務確認済みの文言ではありません）", "rel": ["2-10"]}];
+
+// ============ 状態 ============
+const SKEY='jk_check_jp_v1';
+const $=id=>document.getElementById(id);
+const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());};
+const msOf=iso=>{const m=String(iso).split('-').map(Number);return Date.UTC(m[0],m[1]-1,m[2]);};
+const jpDate=iso=>{const m=String(iso).split('-').map(Number);return `${m[0]}年${m[1]}月${m[2]}日`;};
+let ST={role:'',who:'',stage:'new',cmt:'',hist:[],hand:null,tab:'check',step:1,doc:null,opts:{type:'auto',fee:'auto',revision:'new',today:todayISO(),todayManual:false},an:null,ans:{},dis:{},keep:{},remark:'',withApx:false,filter:'all',open:{},qa:{q:'',cat:'all',rel:'',open:{}},prev:null,err:'',busy:''};
+function loadState(){try{const s=JSON.parse(sessionStorage.getItem(SKEY)||'null');if(s){Object.assign(ST,s,{err:'',busy:'',keep:{}});if(!ST.opts.todayManual)ST.opts.today=todayISO();ST.qa=Object.assign({q:'',cat:'all',rel:'',open:{}},ST.qa||{});if(ST.doc)run();else ST.an=null;}}catch(e){}}
+function saveState(){try{const s=Object.assign({},ST,{an:null,err:'',busy:''});const j=JSON.stringify(s);if(j.length<3000000)sessionStorage.setItem(SKEY,j);}catch(e){}}
+function run(){ST.an=analyze(ST.doc,{type:ST.opts.type,fee:ST.opts.fee,revision:ST.opts.revision,todayMs:msOf(ST.opts.today)});}
+const live=m=>{const e=$('live');if(e)e.textContent=m;};
+const STAT={ng:['要修正','ng'],warn:['要確認','warn'],ok:['問題なし','ok'],na:['対象外','na'],manual:['ご自身で確認','man'],self:['ご自身で入力','self']};
+const SEV={ng:'要修正',warn:'要確認',info:'ご参考'};
+const FEEL={shot:'ショット',stock:'ストック',both:'ショットとストックの両方',unknown:'該当なし・不明'};
+// ---- 判定の集計（「確認済み」にした指摘は、除く） ----
+const fkey=(id,f)=>id+'|'+f.key+'|'+(f.bi==null?'-':f.bi);
+function openFindings(id){return ST.an.res[id].findings.filter(f=>f.sev!=='info'&&!ST.dis[fkey(id,f)]);}
+function effSt(id){const r=ST.an.res[id];if(r.st==='ng'||r.st==='warn'){const has=r.findings.some(f=>f.sev!=='info');if(has&&!openFindings(id).length)return 'ok';}return r.st;}
+function counts(){const c={ng:0,warn:0,ok:0,na:0,man:0};ITEMS.forEach(it=>{const s=effSt(it.id);if(s==='manual'||s==='self')c.man++;else c[s]++;});return c;}
+function suggest(id){const it=ITEM[id],st=effSt(id);if(it.kind==='self')return '';if(st==='ok')return 'はい';if(st==='na')return '対象外';if(st==='ng'&&it.opts.includes('いいえ'))return 'いいえ';return '';}
+function effAns(id){const a=ST.ans[id];if(a&&a.touched)return {v:a.v||'',d:a.d||'',touched:true};return {v:suggest(id),d:(a&&a.d)||'',touched:false};}
+function needOf(it,v){return (it.need&&it.need[v])||'';}
+function validate(){const un=[],nd=[],ngOpen=[];ITEMS.forEach(it=>{const e=effAns(it.id);if(!e.v)un.push(it.id);else if(needOf(it,e.v)&&!e.d.trim())nd.push(it.id);if(effSt(it.id)==='ng'&&e.v!=='いいえ'&&e.v!=='対象外')ngOpen.push(it.id);});return {un,nd,ngOpen};}
+// ---- チェックリストの記入内容（Word・印刷・画面で共通） ----
+function checklistModel(){
+  return {rows:ITEMS.map(it=>{const e=effAns(it.id);return {id:it.id,sec:it.sec,no:it.no,text:it.text,refs:it.refs,opts:it.opts.map(o=>[o,e.v===o]),detail:e.d.trim(),ph:it.ph};}),remark:ST.remark,who:(ST.role==='kaizen'||ST.role==='sales')?('事業改善部：'+(ST.kw||'―')+'／営業部：'+(ST.sw||'―')):'',appendix:ST.withApx&&ST.an?appendixRows():null,fileName:ST.doc?ST.doc.name:'',date:jpDate(todayISO())};
+}
+function appendixRows(){const out=[];ITEMS.forEach(it=>{const r=ST.an.res[it.id],st=effSt(it.id);const msgs=r.findings.map(f=>`${f.bi!=null?'['+ST.doc.blocks[f.bi].loc+'] ':''}${f.msg}${ST.dis[fkey(it.id,f)]?'（確認済み）':''}`);
+  if(msgs.length||st==='ng'||st==='warn')out.push({id:it.id,label:STAT[st][0],msgs:msgs.length?msgs:[r.summary]});});return out;}
+function checklistHtml(m){
+  let h=`<div style="text-align:right;font-size:11px">最終改定日：${CL_DATE}</div><h2 style="text-align:center;margin:6px 0 10px">条件表に関するチェックリスト</h2><p style="font-size:12px;margin:2px 0">・${esc(CL_NOTE1)}</p><p style="font-size:12px;margin:2px 0 10px">・${esc(CL_NOTE2)}</p>`;
+  SECS.forEach(s=>{h+=`<h3 style="margin:14px 0 6px">${esc(s.title)}</h3><table class="chk"><thead><tr><th style="width:48px">項番</th><th>チェック項目</th><th style="width:96px">チェック</th><th style="width:30%">詳細記入欄</th></tr></thead><tbody>`;
+    m.rows.filter(r=>r.sec===s.id).forEach(r=>{const t=r.text.replace(/。$/,'')+(r.refs?r.refs.map(n=>`（※${n}）`).join(''):'')+'。';h+=`<tr><td style="text-align:center"><b>${r.no}</b></td><td>${esc(t)}</td><td>${r.opts.map(([l,c])=>`${c?'☑':'☐'} ${esc(l)}`).join('<br>')}</td><td style="white-space:pre-wrap;${r.detail?'':'color:#666;font-size:11px'}">${esc(r.detail||r.ph||'')}</td></tr>`;});
+    h+='</tbody></table>';const nn=NOTES[s.id];if(nn)h+=Object.keys(nn).map(k=>`<p style="font-size:11px;margin:2px 0 2px 1.6em;text-indent:-1.6em">※${k}　${esc(nn[k])}</p>`).join('');});
+  h+=`<h3 style="margin:14px 0 6px">備考欄</h3><table class="chk"><tbody><tr><td style="white-space:pre-wrap;min-height:40px">${esc(m.remark)}</td></tr></tbody></table><p style="text-align:right">以上</p>`;
+  if(m.appendix)h+=`<div style="page-break-before:always"></div><h3>別紙　ツールによる事前チェックの結果（参考）</h3><p style="font-size:11px">対象ファイル：${esc(m.fileName)}／チェック日：${esc(m.date)}${m.who?'／'+esc(m.who):''}／本ツールは、AIではなく、ルールによる簡易チェックです。</p><table class="chk"><thead><tr><th style="width:48px">項番</th><th style="width:96px">ツールの判定</th><th>指摘の内容・確認結果</th></tr></thead><tbody>${m.appendix.map(a=>`<tr><td style="text-align:center">${a.id}</td><td>${esc(a.label)}</td><td style="white-space:pre-wrap">${esc(a.msgs.join('\n'))}</td></tr>`).join('')}</tbody></table>`;
+  return h;
+}
+
+// ============ 画面（ステップ1〜4） ============
+const kindLabel=k=>({docx:'Word',xlsx:'Excel',csv:'CSV',txt:'テキスト',paste:'貼り付け',pdf:'PDF',other:'その他'})[k]||esc(k);
+function stepper(){const names=stepNames();
+  return `<ol class="stepper" aria-label="進め方">${names.map((n,i)=>{const k=i+1,cls=ST.step>k?'done':ST.step===k?'cur':'';const can=k===1||ST.doc;return `<li class="${cls}" ${ST.step===k?'aria-current="step"':''}>${can?`<button data-act="step" data-s="${k}">${n}</button>`:n}</li>`;}).join('')}</ol>`;}
+function checkView(){
+  if(!ST.role)return roleView();
+  let h=rolebar()+stepper();if(ST.err)h+=`<div class="err" role="alert">${esc(ST.err)}</div>`;if(ST.busy)h+=`<div class="info">${esc(ST.busy)}</div>`;
+  h+=retBanner()+histHtml();
+  if(ST.role==='sales'){
+    if(!ST.doc)return h+salesLoad();
+    if(ST.step===1||ST.step>4)return h+salesIntro();
+    if(ST.step===2)return h+retBar()+step2();
+    if(ST.step===3)return h+retBar()+step3();
+    return h+retBar()+step4();
+  }
+  if(ST.role==='kaizen'){
+    if(ST.step===1||!ST.doc)return h+step1();
+    if(ST.step===2)return h+step2();
+    return h+handoffView();
+  }
+  if(ST.step===1||!ST.doc)return h+step1();if(ST.step===2)return h+step2();if(ST.step===3)return h+step3();return h+step4();
+}
+function step1(){
+  const has=ST.doc?`<div class="card soft"><div class="row"><div class="grow">読み込み済み：<b>${esc(ST.doc.name)}</b>（${kindLabel(ST.doc.kind)}）</div><button class="btn" data-act="step" data-s="2">チェック結果を見る →</button></div></div>`:'';
+  return `${has}<div class="card"><h2 class="t">条件表をアップロードして、事前チェックします</h2><p class="lead">作成した条件表（Word・Excel）を読み込むと、チェックリストの項目ごとに自動で点検し、修正すべき点を指摘します。リーガルチェックを依頼する前に、お使いください。</p>
+  ${flowHtml()}</div>
+  <div class="notice"><b>ご確認ください：</b>「${esc(CL_NOTE2.replace(/。$/,''))}」（チェックリストの記載）。定型かどうか判断できない場合は、「Q&amp;A・事例」または法務へご確認ください。</div>
+  <label class="drop" id="drop" tabindex="0" role="button" aria-label="条件表のファイルを選択、またはここにドラッグ＆ドロップ"><div class="ico">📄</div><div class="big">ここに条件表のファイルをドラッグ＆ドロップ</div><div>または、クリックしてファイルを選択</div><div class="small">対応形式：Word（.docx）／Excel（.xlsx）／CSV／テキスト（.txt）　※PDFの中身は読み取れません</div><input type="file" id="file" class="hide" accept=".docx,.docm,.xlsx,.xlsm,.csv,.txt,.pdf,.doc,.xls"></label>
+  <details class="card" style="margin-top:14px"><summary>ファイルではなく、文章を貼り付けてチェックする</summary><p class="small">条件表の文章（表の内容を含む）をコピーして、貼り付けてください。</p><textarea id="pasteText" rows="6" placeholder="例：条件表（顧客紹介契約）&#10;対象期間：2027年4月1日から…"></textarea><div class="row" style="margin-top:8px"><button class="btn" data-act="pasteGo">貼り付けた内容をチェックする</button></div></details>
+  <div class="card soft"><h3>まず、サンプルで試してみる</h3><p class="small">サンプルは架空の条件表です（社名・金額はダミー）。</p><div class="row"><button class="btn o" data-act="sample" data-k="bad">指摘が出る例で試す</button><button class="btn o" data-act="sample" data-k="good">指摘が少ない例で試す</button><span class="right small">サンプルをWordで保存：</span><button class="btn o s" data-act="saveSample" data-k="bad">指摘が出る例</button><button class="btn o s" data-act="saveSample" data-k="good">指摘が少ない例</button></div></div>
+  <div class="info">🔒 条件表の内容は、お使いのパソコンのブラウザの中だけで処理され、外部には送信されません。（このタブを閉じると、入力内容は消えます）</div>`;
+}
+function step2(){
+  const an=ST.an,doc=ST.doc,c=counts(),prev=ST.prev;
+  let h='';
+  if(prev)h+=`<div class="info">前回のチェック：要修正 ${prev.ng}件・要確認 ${prev.warn}件 → 今回：要修正 ${c.ng}件・要確認 ${c.warn}件${(c.ng+c.warn)<(prev.ng+prev.warn)?'（改善しました）':''}</div>`;
+  h+=`<div class="card"><div class="row"><div class="grow"><b>${esc(doc.name)}</b>　<span class="small">${kindLabel(doc.kind)}／${doc.blocks.length}か所の記載を読み込みました</span></div>${ST.role==='sales'?'':'<button class="btn o" data-act="replace">ファイルを差し替えて再チェック</button>'}${nextBtn()}</div>`;
+  (doc.warnings||[]).forEach(w=>{h+=`<div class="note">⚠ ${esc(w)}</div>`;});
+  if(doc.unreadable)h+=`<div class="err" style="margin-top:8px">${esc(doc.unreadable)}<br>編集可能な条件表のファイル（Word・Excel）を、読み込んでください。または、条件表の文章を貼り付けてください。</div>`;
+  else if(an.empty)h+=`<div class="err" style="margin-top:8px">条件表の内容を、ほとんど読み取れませんでした。ファイルの内容を確認してください。</div>`;
+  h+='</div>';
+  h+=premiseHtml();
+  h+=`<div class="sum" role="group" aria-label="結果の集計">${[['ng','要修正',c.ng,'ng'],['warn','要確認',c.warn,'warn'],['ok','問題なし・対象外',c.ok+c.na,'ok'],['man','ご自身で確認・入力',c.man,'man']].map(([k,l,n,cl])=>`<button class="${cl} ${ST.filter===k?'on':''}" data-act="filter" data-f="${k}" aria-pressed="${ST.filter===k}"><div class="v">${n}</div><div class="l">${l}</div></button>`).join('')}</div>
+  <div class="row" style="margin-bottom:10px"><span class="small">表示：</span><button class="btn s ${ST.filter==='issues'?'':'o'}" data-act="filter" data-f="issues" aria-pressed="${ST.filter==='issues'}">要修正・要確認（${c.ng+c.warn}件）</button><button class="btn s ${ST.filter==='all'?'':'o'}" data-act="filter" data-f="all" aria-pressed="${ST.filter==='all'}">すべて（全17項目）</button></div>`;
+  const ngIds=ITEMS.filter(it=>effSt(it.id)==='ng').map(it=>it.id);
+  if(ngIds.length)h+=`<div class="notice" style="border-left-color:var(--ng);background:var(--ng-bg)"><b>依頼の前に、修正が必要な項目：</b>${ngIds.map(id=>`<button class="chip ng" style="border:0;cursor:pointer" data-act="goItem" data-id="${id}">${id}</button>`).join(' ')}　<span class="small">（クリックで、該当の項目へ移動します）</span></div>`;
+  else h+=`<div class="notice" style="border-left-color:var(--ok);background:var(--ok-bg)">自動点検で「要修正」の項目はありません。「要確認」「ご自身で確認」の項目を、ご確認ください。</div>`;
+  h+=`<div class="split"><div>${itemsHtml()}<div class="sticky-bar"><button class="btn o" data-act="step" data-s="1">← 最初に戻る</button><span class="grow"></span>${nextBtn()}</div></div><aside class="preview" id="pv" aria-label="条件表の内容"><h3>条件表の内容（読み込んだ内容）</h3>${pvHtml()}</aside></div>`;
+  return h;
+}
+function premiseHtml(){
+  const m=ST.an.meta,o=ST.opts;const tOpts=[['auto',`自動判定（${m.type}）`],['顧客紹介','顧客紹介契約'],['斡旋','斡旋契約'],['媒介','媒介店契約'],['代理店','代理店契約'],['業務委託','業務委託契約'],['不明','その他・不明']];
+  const fOpts=[['auto',`自動判定（${FEEL[m.fee]}）`],['shot','ショット'],['stock','ストック'],['both','ショットとストックの両方'],['unknown','該当なし・不明']];
+  const ev=[];if(m.shotEv.length)ev.push('ショットの根拠：「'+cut(m.shotEv[0],60)+'」');if(m.stockEv.length)ev.push('ストックの根拠：「'+cut(m.stockEv[0],60)+'」');
+  return `<details class="card" id="premise" ${ST.pOpen||ST.opts.type!=='auto'||ST.opts.fee!=='auto'?'open':''}><summary>自動判定の前提（契約の種類・手数料の種類・依頼予定日）　<span class="small">必要に応じて変更できます</span></summary><div class="set" style="margin-top:8px">
+  <div><label for="o-type">契約の種類</label><select id="o-type" data-opt="type">${tOpts.map(([v,l])=>`<option value="${v}" ${o.type===v?'selected':''}>${esc(l)}</option>`).join('')}</select></div>
+  <div><label for="o-fee">手数料の種類</label><select id="o-fee" data-opt="fee">${fOpts.map(([v,l])=>`<option value="${v}" ${o.fee===v?'selected':''}>${esc(l)}</option>`).join('')}</select></div>
+  <div><label for="o-rev">条件表の区分</label><select id="o-rev" data-opt="revision"><option value="new" ${o.revision==='new'?'selected':''}>新規</option><option value="revise" ${o.revision==='revise'?'selected':''}>既存の条件表の改定</option></select></div>
+  <div><label for="o-today">依頼予定日（対象期間の判定に使います）</label><input type="date" id="o-today" data-opt="today" value="${esc(o.today)}"></div></div>
+  <p class="small" style="margin:8px 0 0">ショットは「成果ごとに一回限りの支払」、ストックは「継続的な支払」です。ショットのみの場合は2-7、ストックのみの場合は2-6が「対象外」になります。${ev.length?'<br>'+esc(ev.join('　／　')):''}</p></details>`;
+}
+function itemsHtml(){
+  let h='';
+  SECS.forEach(sec=>{const items=ITEMS.filter(it=>it.sec===sec.id).filter(it=>{const s=effSt(it.id);const f=ST.filter;return f==='all'||ST.keep[it.id]||(f==='issues'&&(s==='ng'||s==='warn'))||(f==='ng'&&s==='ng')||(f==='warn'&&s==='warn')||(f==='ok'&&(s==='ok'||s==='na'))||(f==='man'&&(s==='manual'||s==='self'));});
+    if(!items.length)return;h+=`<div class="sec">${esc(sec.title)}</div>`+items.map(itemCard).join('');});
+  if(!h)h='<div class="card soft">該当する項目はありません。</div>';return h;
+}
+function itemCard(it){
+  const r=ST.an.res[it.id],st=effSt(it.id);const open=ST.open[it.id]!==undefined?ST.open[it.id]:(st==='ng'||st==='warn');
+  const [sl,sc]=STAT[st];const nQ=QA.filter(q=>q.rel.includes(it.id)).length;
+  let b=`<p style="margin:8px 0 4px">${esc(r.summary)}</p>`;
+  (r.evidence||[]).forEach(e=>{b+=`<div class="ev">${it.kind==='auto'?'✓ 検出した記載：':'・'}${esc(cut(e.text,140))}${e.bi!=null?` <button class="btn o s" data-act="jump" data-bi="${e.bi}">条件表で見る</button>`:''}</div>`;});
+  r.findings.forEach((f,k)=>{const done=!!ST.dis[fkey(it.id,f)];b+=`<div class="fnd ${f.sev} ${done?'done':''}"><div class="row"><span class="chip ${f.sev==='info'?'info':f.sev}">${SEV[f.sev]}</span><span class="grow">${esc(f.msg)}</span></div>${f.text?`<div class="q">${f.bi!=null?esc(ST.doc.blocks[f.bi].loc)+'：':''}「${esc(f.text)}」</div>`:''}<div class="row">${f.bi!=null?`<button class="btn o s" data-act="jump" data-bi="${f.bi}">条件表の該当箇所を見る</button>`:''}${f.sev!=='info'&&ST.role!=='sales'?`<button class="btn o s" data-act="dismiss" data-id="${it.id}" data-k="${k}">${done?'確認済みを取り消す':'問題なし（確認済み）にする'}</button>`:''}</div></div>`;});
+  if(st!=='ok'&&st!=='na')b+=`<div class="fix"><b>修正のポイント：</b>${esc(it.fix)}</div>`;
+  (it.refs||[]).forEach(n=>{const t=(NOTES[it.sec]||{})[n];if(t)b+=`<div class="note">※${n}　${esc(t)}</div>`;});
+  if(nQ)b+=`<div class="row"><button class="btn o s" data-act="qaRel" data-id="${it.id}">この項目に関するQ&amp;Aを見る（${nQ}件）</button></div>`;
+  return `<div class="item ${sc} ${open?'open':''}" id="item-${it.id}"><button class="hd" data-act="toggle" data-id="${it.id}" aria-expanded="${open}"><span class="no">${it.id}</span><span class="ttl">${esc(it.text)}${(it.refs||[]).map(n=>`（※${n}）`).join('')}<small>${esc(KIND_LABEL[it.kind])}</small></span><span class="chip ${sc}">${sl}</span><span class="arrow" aria-hidden="true">▶</span></button><div class="bd">${b}</div></div>`;
+}
+function pvHtml(){
+  const flag={};ITEMS.forEach(it=>{ST.an.res[it.id].findings.forEach(f=>{if(f.bi==null||f.sev==='info'||ST.dis[fkey(it.id,f)])return;(flag[f.bi]=flag[f.bi]||[]).push({id:it.id,sev:f.sev});});});
+  if(!ST.doc.blocks.length)return '<div class="blk"><div class="bt small">読み取れた内容はありません。</div></div>';
+  return ST.doc.blocks.map((b,i)=>{const fl=flag[i]||[];const cls=fl.some(x=>x.sev==='ng')?'ng':fl.length?'warn':'';const ids=[...new Set(fl.map(x=>x.id))];
+    const body=b.cells?b.cells.map(c=>`<span class="cell">${esc(c)}</span>`).join(''):esc(b.text);
+    return `<div class="blk ${cls}" id="blk-${i}"><span class="loc">${esc(b.loc)}</span><div class="bt">${body}${ids.map(id=>` <button class="chip ${cls}" style="border:0;cursor:pointer" data-act="goItem" data-id="${id}" aria-label="項目${id}へ">${id}</button>`).join('')}</div></div>`;}).join('');
+}
+function step3(){
+  let h=`<div class="card"><h2 class="t">チェックリストを記入します</h2><p class="lead">各項目に回答してください。条件表から判定できた項目は、あらかじめ選択しています（内容を確認してください）。選択した内容に応じて、詳細欄の記入が必要になります。</p></div>`;
+  SECS.forEach(sec=>{h+=`<div class="sec">${esc(sec.title)}</div><div class="form">`+ITEMS.filter(it=>it.sec===sec.id).map(formItem).join('')+'</div>';});
+  h+=`<div class="sec">備考欄</div><textarea id="remark" aria-label="備考欄" rows="3" placeholder="チェックリストの『いいえ』『その他』の懸念があれば、記載してください。">${esc(ST.remark)}</textarea>`;
+  h+=`<div class="sticky-bar"><button class="btn o" data-act="step" data-s="2">← 結果に戻る</button><span class="small grow" id="prog">${progText()}</span><button class="btn" data-act="step" data-s="4">次へ：出力して依頼 →</button></div>`;
+  return h;
+}
+function progText(){const v=validate();return `回答済み ${ITEMS.length-v.un.length}／${ITEMS.length}項目　｜　記入が必要な欄 ${v.nd.length}件`;}
+function formItem(it){
+  const e=effAns(it.id),st=effSt(it.id),[sl,sc]=STAT[st],r=ST.an.res[it.id];const nd=e.v&&needOf(it,e.v)&&!e.d.trim();
+  let inp='';
+  if(it.opts.length===1)inp=`<div class="opts"><label class="${e.v?'sel':''}"><input type="checkbox" data-ans="${it.id}" data-v="${it.opts[0]}" ${e.v?'checked':''}> ${it.opts[0]}（確認した）</label></div>`;
+  else inp=`<div class="opts" role="radiogroup" aria-label="${it.id}">${it.opts.map(o=>`<label class="${e.v===o?'sel':''}"><input type="radio" name="r-${it.id}" data-ans="${it.id}" data-v="${o}" ${e.v===o?'checked':''}> ${o}</label>`).join('')}</div>`;
+  let det='';const nm=e.v?needOf(it,e.v):'';const att=e.v&&it.attach&&it.attach[e.v];
+  if(att)det+=`<div class="note">📎 依頼時に、${esc(att)}を添付してください。</div>`;
+  if(it.ph&&e.v){det+=`<label class="small" for="d-${it.id}">${nm?`詳細記入欄　<span class="req">「${e.v}」の場合は、${esc(nm)}の記入が必要です</span>`:'詳細記入欄（任意）'}</label><textarea id="d-${it.id}" data-det="${it.id}" rows="2" placeholder="${esc(it.ph)}">${esc(e.d)}</textarea>`;}
+  const hint=it.kind==='self'?'':`<div class="small" style="margin:4px 0">ツールの判定：<span class="chip ${sc}">${sl}</span> ${esc(r.summary)}${!e.touched&&e.v?'　<b>（この判定をもとに選択しています）</b>':''}${st==='ng'&&it.opts.length===1?'　<b style="color:var(--ng)">条件表の修正が必要です。</b> <button class="btn o s" data-act="goItem2" data-id="'+it.id+'">結果を見る</button>':''}</div>`;
+  return `<div class="it ${nd?'need':''}" id="it-${it.id}"><div class="row"><b>${it.id}</b><span class="grow">${esc(it.text)}${(it.refs||[]).map(n=>`（※${n}）`).join('')}</span></div>${hint}${inp}${det}${(it.refs||[]).map(n=>(NOTES[it.sec]||{})[n]?`<div class="note">※${n}　${esc(NOTES[it.sec][n])}</div>`:'').join('')}</div>`;
+}
+function step4(){
+  const v=validate();const m=checklistModel();
+  const att=[`条件表のファイル（編集可能なWord・Excel等）${ST.doc?'：'+esc(ST.doc.name):''}`,'記入済みの「条件表に関するチェックリスト」'];
+  ['1-1','1-3'].forEach(id=>{const e=effAns(id);const a=ITEM[id].attach[e.v];if(a)att.push(`${a}（${id}で「はい」のため）`);});
+  const warns=[];if(ST.role==='sales'&&!(ST.sw||'').trim())warns.push('営業部の担当者名が未入力です（画面上部の「担当者名」に入力してください）');if(v.ngOpen.length)warns.push(`自動点検で「要修正」のまま残っている項目：${v.ngOpen.join('、')}（条件表を修正するか、「いいえ」＋理由の記入が必要な項目は、理由を記入してください）`);if(v.un.length)warns.push(`未回答の項目：${v.un.join('、')}`);if(v.nd.length)warns.push(`詳細欄の記入が必要な項目：${v.nd.join('、')}`);
+  let h=`<div class="card"><h2 class="t">出力して、リーガルチェックを依頼します</h2><p class="lead">記入済みのチェックリストを、条件表とあわせて添付してください。</p>
+  ${warns.length?`<div class="notice" style="border-left-color:var(--warn);background:var(--warn-bg)"><b>出力の前に、ご確認ください</b><ul style="margin:4px 0 0 18px;padding:0">${warns.map(w=>`<li>${esc(w)}</li>`).join('')}</ul><button class="btn o s" data-act="step" data-s="3" style="margin-top:6px">チェックリストの記入に戻る</button></div>`:`<div class="notice" style="border-left-color:var(--ok);background:var(--ok-bg)">未回答・記入漏れはありません。</div>`}
+  <div class="row">${ST.role==='sales'&&FILEB?'<button class="btn o" data-act="saveCond">条件表のファイルを保存（添付用）</button>':''}<button class="btn g" data-act="exportDocx">チェックリストをWordで保存（.docx）</button><button class="btn o" data-act="print">印刷／PDFで保存</button><button class="btn o" data-act="exportCsv">指摘事項をCSVで保存</button><button class="btn o" data-act="copyText">結果をコピー（依頼文に貼り付け用）</button></div>
+  <label class="row" style="margin-top:10px;font-weight:400"><input type="checkbox" id="apx" data-act-chk="apx" ${ST.withApx?'checked':''} style="width:auto"> 別紙として、ツールによる事前チェックの結果（指摘と確認結果）を、チェックリストに付ける</label><div class="small" id="copyMsg" role="status"></div></div>
+  <div class="card soft"><h3>依頼時の添付物</h3><ul style="margin:0 0 0 18px;padding:0">${att.map(a=>`<li>${a}</li>`).join('')}</ul><p class="small" style="margin:8px 0 0">依頼は、法務案件申請システム（legalrm）から行ってください。内容を理解している上長（MGR以上）の確認を受け、「関連者」欄に記載してください（法務FAQシステムより）。<br>ご不明な点は、<a href="mailto:Hpower_houmu_haifu@po.hikari.co.jp?subject=%E3%80%90%E6%9D%A1%E4%BB%B6%E8%A1%A8%E3%80%91%E3%81%94%E7%9B%B8%E8%AB%87">Hpower_houmu_haifu@po.hikari.co.jp</a>（H-Powerホールディングス法務）まで。</p></div>
+  <div class="card"><h3>出力されるチェックリスト（プレビュー）</h3>${checklistHtml(m)}</div>
+  <div class="sticky-bar"><button class="btn o" data-act="step" data-s="3">← 記入に戻る</button><span class="grow"></span><button class="btn o" data-act="reset">最初からやり直す</button></div>`;
+  return h;
+}
+
+// ============ Q&A・チェックリスト全文・タブ・フッター ============
+const qNorm=s=>nfkc(s).toLowerCase().replace(/[\s、。，．・（）()「」『』【】\[\]：:？?！!]/g,'');
+const bigrams=s=>{const b=new Set();for(let i=0;i<s.length-1;i++)b.add(s.slice(i,i+2));return b;};
+const QA_IDX=QA.map(q=>({q,qq:qNorm(q.q),aa:qNorm(q.a.join('')),all:qNorm(q.q+q.a.join('')+q.tag)}));
+const QCATS=[['all','すべて'],['cl','チェックリストの解説'],['fee','条件表・手数料・戻入のFAQ'],['ex','記載例（参考）'],['req','依頼の進め方・チェックリスト添付'],['appr','稟議・稼働開始前の注意'],['tool','このツールについて']];
+function qaList(){
+  let L=QA_IDX;if(ST.qa.cat!=='all')L=L.filter(x=>x.q.cat===ST.qa.cat);if(ST.qa.rel)L=L.filter(x=>x.q.rel.includes(ST.qa.rel));
+  const terms=nfkc(ST.qa.q).toLowerCase().split(/[\s、,]+/).map(qNorm).filter(Boolean);
+  if(terms.length)L=L.map(x=>{let s=0;terms.forEach(t=>{if(x.qq.includes(t))s+=5;else if(x.aa.includes(t))s+=2;else if(t.length>=3){const bg=bigrams(t);let hit=0;bg.forEach(g=>{if(x.all.includes(g))hit++;});const r=hit/bg.size;if(r>=0.6)s+=r;}});return {x,s};}).filter(z=>z.s>0).sort((a,b)=>b.s-a.s).map(z=>z.x);
+  return L.map(x=>x.q);
+}
+function qaItemHtml(q){
+  const open=!!ST.qa.open[q.id];
+  return `<div class="qa-item ${open?'open':''}" id="qa-${q.id}"><button data-act="qaToggle" data-id="${q.id}" aria-expanded="${open}"><span class="qq">${esc(q.q)}</span><span class="chip tag">${esc(q.tag)}</span></button><div class="qb">${q.a.map(l=>`<p>${esc(l)}</p>`).join('')}<div class="small">出典：${esc(q.src)}${q.rel.length?'　／　関連するチェック項目：'+q.rel.map(id=>`<button class="chip tag" style="border:0;cursor:pointer" data-act="qaRel" data-id="${id}">${id}</button>`).join(' '):''}</div></div></div>`;
+}
+function qaListHtml(){
+  const L=qaList();
+  return (ST.qa.rel?`<div class="notice">チェック項目 <b>${ST.qa.rel}</b> に関するQ&amp;Aを表示しています。 <button class="btn o s" data-act="qaClearRel">絞り込みを解除</button> ${ST.doc?`<button class="btn o s" data-act="goItem" data-id="${ST.qa.rel}">この項目のチェック結果へ</button>`:''}</div>`:'')+
+    `<div class="small" style="margin-bottom:8px">${L.length}件</div>`+(L.length?L.map(qaItemHtml).join(''):'<div class="card soft">該当するQ&amp;Aは、見つかりませんでした。キーワードを変えるか、下記の窓口へお問い合わせください。</div>');
+}
+function qaView(){
+  const cnt=c=>c==='all'?QA.length:QA.filter(q=>q.cat===c).length;
+  return `<h2 class="t">条件表に関するQ&amp;A・事例</h2><p class="lead">チェックリストの解説と、法務FAQシステムの関連Q&amp;A（条件表・手数料・戻入、依頼の進め方、稟議・稼働開始前の注意）をまとめています。キーワードで探せます。</p>
+  <div class="card"><label for="qaq" class="small">キーワード（例：戻入、ショット、違約金、稟議、AI、上長）</label><input type="text" id="qaq" value="${esc(ST.qa.q)}" placeholder="調べたい言葉を入力" autocomplete="off"><div class="cats" role="group" aria-label="カテゴリ">${QCATS.map(([k,l])=>`<button data-act="qaCat" data-c="${k}" class="${ST.qa.cat===k?'on':''}" aria-pressed="${ST.qa.cat===k}">${l}（${cnt(k)}）</button>`).join('')}</div>
+  <div class="small">凡例：[チェックリスト]＝条件表に関するチェックリストの記載／[公式FAQ]＝法務部確認済み／[研修資料]＝法務研修資料由来／[メール事例]＝実際のメール対応事例／[要確認]＝内容は、法務部へご確認ください／[参考例]＝本ツールの記載例（法務確認済みの文言ではありません）</div></div><div id="qalist">${qaListHtml()}</div>`;
+}
+function listView(){
+  let h=`<h2 class="t">条件表に関するチェックリスト（全文）</h2><p class="lead">最終改定日：${CL_DATE}。各項目の考え方と、直し方のポイント、関連するQ&amp;Aを確認できます。</p><div class="notice">・${esc(CL_NOTE1)}<br>・${esc(CL_NOTE2)}</div>`;
+  SECS.forEach(sec=>{h+=`<div class="sec">${esc(sec.title)}</div>`+ITEMS.filter(it=>it.sec===sec.id).map(it=>{const nQ=QA.filter(q=>q.rel.includes(it.id)).length;return `<div class="card"><div class="row"><b>${it.id}</b><span class="grow">${esc(it.text)}${(it.refs||[]).map(n=>`（※${n}）`).join('')}</span><span class="chip tag">${esc(KIND_LABEL[it.kind])}</span></div><div class="small" style="margin:4px 0">選択肢：${it.opts.join('／')}${it.ph?'　詳細記入欄：'+esc(it.ph):''}</div><div class="fix"><b>直し方のポイント：</b>${esc(it.fix)}</div>${(it.refs||[]).map(n=>(NOTES[it.sec]||{})[n]?`<div class="note">※${n}　${esc(NOTES[it.sec][n])}</div>`:'').join('')}${nQ?`<button class="btn o s" data-act="qaRel" data-id="${it.id}">関連するQ&amp;A（${nQ}件）</button>`:''}</div>`;}).join('');});
+  return h;
+}
+function renderTabs(){
+  $('tabs').innerHTML=[['check',ST.role==='kaizen'?'① 条件表チェック（事業改善部）':ST.role==='sales'?'① チェックリスト対応・最終出力（営業部）':'① 条件表をチェック'],['qa','② Q&A・事例'],['list','③ チェックリスト全文']].map(([k,l])=>`<button class="tab ${ST.tab===k?'on':''}" role="tab" aria-selected="${ST.tab===k}" data-act="tab" data-t="${k}">${l}${k==='qa'?`<span class="n">${QA.length}</span>`:''}</button>`).join('');
+}
+function renderFoot(){
+  $('foot').innerHTML=`<div>本ツールは、「条件表に関するチェックリスト」（最終改定日：${CL_DATE}）をもとに、条件表の文章を<b>ルール（文言のパターン）で簡易に点検</b>するものです（AIではありません）。見落とし・誤検知があり得ます。結果は参考であり、最終的な判断は、依頼者と法務部で行ってください。Q&amp;Aは、法務FAQシステムの内容を含みます（出典を記載）。</div><div style="margin-top:6px">お問い合わせ：まず所属部署の上長・有識者に確認し、解決しない場合は、法務案件申請システム（legalrm）または <a href="mailto:Hpower_houmu_haifu@po.hikari.co.jp">Hpower_houmu_haifu@po.hikari.co.jp</a>（H-Powerホールディングス法務）まで。</div>`;
+}
+function render(){renderTabs();const m=$('main');m.innerHTML=ST.tab==='check'?checkView():ST.tab==='qa'?qaView():listView();renderFoot();saveState();}
+function renderKeep(){const y=window.scrollY;render();window.scrollTo(0,y);}
+
+// ============ Japan電力版：担当の分担（事業改善部／営業部）と引継ぎ ============
+let FILEB=null;   // 読み込んだ条件表の元ファイル（画面を閉じると消える。引継ぎファイルに含める）
+const ROLE_JP={kaizen:'事業改善部（①条件表チェック）',sales:'営業部（③チェックリスト対応・最終出力）',solo:'一人で行う（従来どおり）'};
+function stepNames(){return ST.role==='kaizen'?['条件表を読み込む','チェック結果の確認・修正','営業部へ引継ぎ']:ST.role==='sales'?['引継ぎ内容の確認','チェック結果の確認','チェックリストを記入','出力して依頼']:['条件表を読み込む','自動チェックの結果','チェックリストを記入','出力して依頼'];}
+function flowHtml(){
+  if(ST.role==='kaizen')return '<div class="flow"><div><b>① 読み込む</b>条件表のファイルを選ぶ</div><div><b>② 結果を確認</b>修正すべき点を直す</div><div><b>③ 引き継ぐ</b>引継ぎファイルを営業部へ渡す</div></div>';
+  return '<div class="flow"><div><b>① 読み込む</b>条件表のファイルを選ぶ</div><div><b>② 結果を確認</b>修正すべき点を直す</div><div><b>③ 記入する</b>チェックリストに回答</div><div><b>④ 出力する</b>Word・印刷で依頼に添付</div></div>';
+}
+function nextBtn(){
+  if(ST.role==='kaizen')return '<button class="btn" data-act="step" data-s="3">次へ：営業部へ引継ぎ →</button>';
+  return '<button class="btn" data-act="step" data-s="3">次へ：チェックリストを記入 →</button>';
+}
+function roleView(){
+  const card=(r,t,body)=>`<div class="rc ${ST.role===r?'on':''}"><h3>${t}</h3><p class="small" style="margin:0 0 10px">${body}</p><button class="btn" data-act="role" data-r="${r}">この担当で進める</button></div>`;
+  return `${ST.err?`<div class="err" role="alert">${esc(ST.err)}</div>`:''}<div class="card"><h2 class="t">担当を選んでください</h2><p class="lead">条件表のチェックは、2つの担当に分けて進めます。事業改善部が条件表をチェック・修正し、「引継ぎファイル」を営業部へ渡します。営業部が、チェックリストを記入し、最終出力・依頼を行います。</p>
+  <div class="role">${card('kaizen','① 事業改善部　（条件表チェック）','条件表を読み込み、自動チェックの結果を確認して、条件表を修正します。確認が終わったら、引継ぎファイルを保存して、営業部へ渡します。')}${card('sales','③ 営業部　（チェックリスト対応・最終出力）','事業改善部から受け取った引継ぎファイルを読み込み、チェックリストを記入して、最終出力（Word・PDF）と依頼を行います。条件表の修正が必要な場合は、差戻します。')}${card('solo','一人で行う（従来どおり）','担当を分けず、条件表のチェックからチェックリストの記入・出力までを、一人で行います。')}</div></div>
+  <div class="card"><h3>引継ぎファイル・差戻しファイルを受け取った場合</h3><p class="small">営業部：事業改善部から受け取った「引継ぎファイル」を読み込みます。事業改善部：営業部から差し戻された「差戻しファイル」を読み込みます。ファイルの内容に応じて、担当が自動で選ばれます。</p><label class="btn o" style="display:inline-block;cursor:pointer">ファイル（.json）を選択して読み込む<input type="file" id="hfile" class="hide" accept=".json,application/json"></label></div>
+  <div class="info">🔒 条件表の内容は、お使いのパソコンのブラウザの中だけで処理され、外部には送信されません。引継ぎファイルは、お手元のファイルとして保存されます。取り扱いには、ご注意ください。</div>`;
+}
+function rolebar(){
+  const key=ST.role==='kaizen'?ST.kw:ST.sw,lab=ST.role==='kaizen'?'事業改善部の担当者名':ST.role==='sales'?'営業部の担当者名':'担当者名';
+  return `<div class="rolebar"><span>現在の担当：<b>${esc(ROLE_JP[ST.role]||'')}</b></span><span class="grow"></span>${ST.role==='solo'?'':`<label for="pname" style="margin:0">${lab}：</label><input id="pname" value="${esc(key||'')}" placeholder="氏名" style="width:160px">`}${ST.role==='solo'?'':'<label class="btn o s" style="cursor:pointer;margin:0">別の引継ぎ・差戻しファイルを読み込む<input type="file" id="hfile2" class="hide" accept=".json,application/json"></label>'}<button class="btn o s" data-act="roleReset">担当を選び直す</button></div>`;
+}
+function histHtml(){
+  const hs=ST.hist||[];if(!hs.length)return '';
+  return `<details class="card"><summary>引継ぎ・差戻しの履歴（${hs.length}件）</summary><table class="hist"><tr><th>日時</th><th>担当</th><th>内容</th><th>コメント</th></tr>${hs.map(x=>`<tr><td>${esc(String(x.at||'').replace('T',' ').slice(0,16))}</td><td>${x.role==='kaizen'?'事業改善部':'営業部'}${x.who?'（'+esc(x.who)+'）':''}</td><td>${esc(x.act)}</td><td style="white-space:pre-wrap">${esc(x.cmt||'')}</td></tr>`).join('')}</table></details>`;
+}
+function retBanner(){
+  if(ST.stage!=='returned'||ST.role!=='kaizen')return '';
+  const last=[...(ST.hist||[])].reverse().find(x=>x.act==='差戻し');
+  return `<div class="sendback"><b>営業部から差戻されています。</b>${last?`<div style="white-space:pre-wrap;margin-top:4px">${esc(last.cmt||'')}</div><div class="small">差戻し：${esc(last.who||'')}（${esc(String(last.at||'').replace('T',' ').slice(0,16))}）</div>`:''}<div class="small" style="margin-top:4px">条件表を修正して、「ファイルを差し替えて再チェック」を行い、もう一度、営業部へ引き継いでください。</div></div>`;
+}
+function ngList(){return ITEMS.filter(it=>effSt(it.id)==='ng').map(it=>it.id);}
+function countsHtml(){const c=counts();return `<div class="sum">${[['ng','要修正',c.ng,'ng'],['warn','要確認',c.warn,'warn'],['ok','問題なし・対象外',c.ok+c.na,'ok'],['man','ご自身で確認・入力',c.man,'man']].map(([k,l,n,cl])=>`<button class="${cl}" style="cursor:default"><div class="v">${n}</div><div class="l">${l}</div></button>`).join('')}</div>`;}
+function handoffView(){
+  const ng=ngList();
+  return `<div class="card"><h2 class="t">営業部へ引き継ぎます</h2><p class="lead">条件表のチェックが終わったら、引継ぎファイルを保存して、営業部へ渡してください（メール添付・共有フォルダなど）。引継ぎファイルには、条件表の内容と元のファイル、チェック結果、確認済みにした指摘、申し送りが入っています。営業部が、チェックリストを記入し、最終出力・依頼を行います。</p>
+  <p><b>${esc(ST.doc.name)}</b>　<span class="small">${kindLabel(ST.doc.kind)}</span></p>${countsHtml()}
+  ${ng.length?`<div class="notice" style="border-left-color:var(--ng);background:var(--ng-bg)"><b>「要修正」が残っている項目：</b>${ng.map(id=>`<button class="chip ng" style="border:0;cursor:pointer" data-act="goItem" data-id="${id}">${id}</button>`).join(' ')}　<span class="small">条件表を修正して再チェックするか、そのまま引き継いで、営業部で判断（「いいえ」＋理由の記入など）します。</span></div>`:`<div class="notice" style="border-left-color:var(--ok);background:var(--ok-bg)">「要修正」の項目は、ありません。</div>`}
+  ${FILEB?'':`<div class="note">⚠ 元の条件表のファイルが、この画面にありません（貼り付け・サンプル、または画面の再読込のため）。条件表の内容は引き継げますが、依頼に添付するファイルは、別途お渡しください。</div>`}
+  <div class="hbox"><label for="pname2" class="small">事業改善部の担当者名（必須）</label><input id="pname2" value="${esc(ST.kw||'')}" placeholder="氏名" oninput="ST.kw=this.value;var p=document.getElementById('pname');if(p)p.value=this.value;saveState()">
+  <label for="cmt" class="small" style="margin-top:8px;display:block">営業部への申し送り（任意）</label><textarea id="cmt" rows="4" placeholder="例：2-6は、キャンセル時の不支払の記載を追加しました。1-1（類似の条件表）は、営業部で確認をお願いします。">${esc(ST.cmt||'')}</textarea>
+  ${ng.length?`<label class="row" style="margin-top:8px;font-weight:400"><input type="checkbox" id="okng" ${ST.okng?'checked':''} style="width:auto"> 「要修正」が残ったまま引き継ぐ</label>`:''}
+  <div class="row" style="margin-top:10px"><button class="btn g" data-act="handoff">引継ぎファイルを保存（営業部へ）</button><button class="btn o" data-act="copyHand">引継ぎの連絡文をコピー</button><button class="btn o" data-act="saveCond" ${FILEB?'':'disabled'}>条件表のファイルだけ保存</button></div><div class="small" id="handMsg" role="status"></div></div></div>
+  <div class="sticky-bar"><button class="btn o" data-act="step" data-s="2">← 結果に戻る</button><span class="grow"></span></div>`;
+}
+function handText(){
+  const c=counts(),ng=ngList();
+  return `【条件表チェック（事業改善部）の引継ぎ】\nファイル：${ST.doc?ST.doc.name:''}／チェック日：${jpDate(todayISO())}／担当：${ST.kw||'―'}\n・要修正 ${c.ng}件／要確認 ${c.warn}件／問題なし・対象外 ${c.ok+c.na}件／ご自身で確認・入力 ${c.man}件${ng.length?'\n・要修正が残っている項目：'+ng.join('、'):''}\n${(ST.cmt||'').trim()?'\n＜申し送り＞\n'+ST.cmt.trim()+'\n':''}\n引継ぎファイル（.json）を添付します。条件表チェックシステム（営業部）で、読み込んでください。チェックリストの記入と、最終出力・依頼をお願いします。`;
+}
+function abToB64(buf){const u=new Uint8Array(buf);let s='';const n=0x8000;for(let i=0;i<u.length;i+=n)s+=String.fromCharCode.apply(null,u.subarray(i,i+n));return btoa(s);}
+function b64ToAb(b){const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer;}
+function exportHand(stage){
+  const base=(ST.doc.name||'条件表').replace(/\.[^.]+$/,'').replace(/[\\/:*?"<>|]/g,'_');
+  const d=new Date(),ymd=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
+  const obj={kind:'jk-handoff',ver:1,stage,exportedAt:d.toISOString(),fileName:ST.doc.name,doc:ST.doc,opts:ST.opts,dis:ST.dis,ans:ST.ans,remark:ST.remark,withApx:ST.withApx,kw:ST.kw||'',sw:ST.sw||'',cmt:ST.cmt||'',hist:ST.hist||[],file:FILEB?{name:FILEB.name,size:FILEB.buf.byteLength,b64:abToB64(FILEB.buf)}:null};
+  downloadBlob(new Blob([JSON.stringify(obj)],{type:'application/json'}),(stage==='returned'?'条件表チェック差戻し_':'条件表チェック引継ぎ_')+base+'_'+ymd+'.json');
+}
+async function doHandoff(){
+  const m=$('handMsg'),ng=ngList();
+  if(!(ST.kw||'').trim()){m.style.color='var(--ng)';m.textContent='事業改善部の担当者名を入力してください。';return;}
+  if(ng.length&&!ST.okng){m.style.color='var(--ng)';m.textContent='「要修正」が残っています。条件表を修正するか、「要修正が残ったまま引き継ぐ」にチェックを入れてください。';return;}
+  ST.hist=(ST.hist||[]).concat([{at:new Date().toISOString(),role:'kaizen',who:ST.kw,act:'条件表チェック完了・営業部へ引継ぎ',cmt:ST.cmt||''}]);
+  ST.stage='handed';exportHand('handed');saveState();
+  const y=window.scrollY;render();window.scrollTo(0,y);
+  const m2=$('handMsg');if(m2){m2.style.color='var(--ok)';m2.textContent='引継ぎファイルを保存しました。営業部へ渡してください（引継ぎの連絡文をコピーして、メールに貼り付けられます）。';}
+}
+async function doReturn(){
+  const m=$('retMsg');
+  if(!(ST.sw||'').trim()){m.style.color='var(--ng)';m.textContent='営業部の担当者名を入力してください（画面上部）。';return;}
+  if(!(ST.retc||'').trim()){m.style.color='var(--ng)';m.textContent='差戻しの理由を入力してください。';return;}
+  ST.hist=(ST.hist||[]).concat([{at:new Date().toISOString(),role:'sales',who:ST.sw,act:'差戻し',cmt:ST.retc}]);
+  ST.stage='returned';ST.retc='';ST.retOpen=false;exportHand('returned');render();
+  live('差戻しファイルを保存しました。事業改善部へ渡してください。');
+}
+function retBar(){
+  if(ST.role!=='sales')return '';
+  if(!ST.retOpen)return `<div class="row" style="margin:0 0 10px"><span class="grow small">条件表の修正が必要な場合は、事業改善部へ差戻せます。</span><button class="btn o s" data-act="retOpen">事業改善部へ差戻す</button></div>`;
+  return `<div class="sendback"><b>事業改善部へ差戻します</b><p class="small">条件表の修正や再チェックが必要な場合に使います。理由を入力して、差戻しファイルを保存し、事業改善部へ渡してください。これまでに記入したチェックリストの回答も、ファイルに残ります。</p><textarea id="retc" rows="3" placeholder="差戻しの理由・修正してほしい点（必須）">${esc(ST.retc||'')}</textarea><div class="row" style="margin-top:6px"><button class="btn g" data-act="retGo">差戻しファイルを保存</button><button class="btn o" data-act="retClose">キャンセル</button></div><div class="small" id="retMsg" role="status"></div></div>`;
+}
+function salesLoad(){
+  return `<div class="card"><h2 class="t">引継ぎファイルを読み込みます</h2><p class="lead">事業改善部から受け取った「引継ぎファイル」（.json）を読み込んでください。条件表の内容とチェック結果が、引き継がれます。</p><label class="btn" style="display:inline-block;cursor:pointer">引継ぎファイル（.json）を選択<input type="file" id="hfile" class="hide" accept=".json,application/json"></label></div><div class="info">🔒 ファイルの内容は、お使いのパソコンのブラウザの中だけで処理され、外部には送信されません。</div>`;
+}
+function salesIntro(){
+  const ng=ngList(),last=[...(ST.hist||[])].reverse().find(x=>x.role==='kaizen');
+  return `<div class="card"><h2 class="t">事業改善部からの引継ぎ内容</h2><div class="row"><div class="grow"><b>${esc(ST.doc.name)}</b>　<span class="small">${kindLabel(ST.doc.kind)}／${ST.doc.blocks.length}か所の記載</span></div>${FILEB?'<button class="btn o" data-act="saveCond">条件表のファイルを保存（添付用）</button>':''}</div>
+  <p class="small" style="margin:8px 0">事業改善部の担当：<b>${esc(ST.kw||'―')}</b>${last?'　／　引継ぎ日時：'+esc(String(last.at||'').replace('T',' ').slice(0,16)):''}</p>
+  <div class="hbox"><b>申し送り</b><div style="white-space:pre-wrap;margin-top:4px">${esc((ST.cmt||'').trim()||'（なし）')}</div></div>
+  ${countsHtml()}
+  ${ng.length?`<div class="notice" style="border-left-color:var(--ng);background:var(--ng-bg)"><b>「要修正」が残っている項目：</b>${ng.map(id=>`<button class="chip ng" style="border:0;cursor:pointer" data-act="goItem" data-id="${id}">${id}</button>`).join(' ')}　<span class="small">条件表の修正が必要な場合は、事業改善部へ差戻してください。修正せずに進める場合は、チェックリストで「いいえ」＋理由を記入します。</span></div>`:`<div class="notice" style="border-left-color:var(--ok);background:var(--ok-bg)">「要修正」の項目は、ありません。</div>`}
+  ${!FILEB?'<div class="note">⚠ 引継ぎファイルに、元の条件表のファイルが含まれていません。依頼に添付する条件表のファイルは、事業改善部から別途受け取ってください。</div>':''}
+  <div class="row" style="margin-top:10px"><label for="pname" class="small" style="margin:0">営業部の担当者名（必須）は、画面上部に入力してください。</label><span class="grow"></span><button class="btn o" data-act="step" data-s="2">チェック結果を確認 →</button><button class="btn" data-act="step" data-s="3">チェックリストを記入 →</button></div></div>
+  ${retBar()}`;
+}
+function sanitizeHand(obj){
+  const S=(v,n)=>String(v==null?'':v).slice(0,n||2000);
+  if(!obj||obj.kind!=='jk-handoff'||!obj.doc||!Array.isArray(obj.doc.blocks))throw new Error('このシステムの引継ぎファイル・差戻しファイルではありません。');
+  if(obj.stage!=='handed'&&obj.stage!=='returned')throw new Error('引継ぎファイルの状態が不明です。');
+  if(obj.doc.blocks.length>20000)throw new Error('引継ぎファイルの内容が大きすぎます。');
+  const d=obj.doc;
+  const doc={name:S(d.name,300),kind:['docx','xlsx','csv','txt','paste','pdf','other'].includes(d.kind)?d.kind:'other',editable:!!d.editable,warnings:Array.isArray(d.warnings)?d.warnings.map(x=>S(x,500)).slice(0,50):[],
+    blocks:d.blocks.map(b=>{if(!b||typeof b!=='object')throw new Error('引継ぎファイルの条件表の内容が正しくありません。');const o={loc:S(b.loc,200),text:S(b.text,20000)};if(Array.isArray(b.cells))o.cells=b.cells.map(c=>S(c,5000)).slice(0,200);return o;})};
+  if(d.unreadable)doc.unreadable=S(d.unreadable,500);if(d.sample)doc.sample=true;
+  const ro=obj.opts&&typeof obj.opts==='object'?obj.opts:{};
+  const opts={type:S(ro.type||'auto',20),fee:S(ro.fee||'auto',20),revision:ro.revision==='revise'?'revise':'new',today:/^\d{4}-\d{2}-\d{2}$/.test(String(ro.today||''))?ro.today:todayISO(),todayManual:!!ro.todayManual};
+  if(!['auto','顧客紹介','斡旋','媒介','代理店','業務委託','不明'].includes(opts.type))opts.type='auto';
+  if(!['auto','shot','stock','both','unknown'].includes(opts.fee))opts.fee='auto';
+  const dis={};if(obj.dis&&typeof obj.dis==='object')Object.keys(obj.dis).slice(0,2000).forEach(k=>{if(obj.dis[k]===true)dis[S(k,300)]=true;});
+  const ans={};if(obj.ans&&typeof obj.ans==='object')ITEMS.forEach(it=>{const a=obj.ans[it.id];if(a&&typeof a==='object'){const v=S(a.v,20);ans[it.id]={v:(v===''||it.opts.includes(v))?v:'',d:S(a.d,5000),touched:true};}});
+  const hist=Array.isArray(obj.hist)?obj.hist.slice(0,200).map(x=>({at:S(x&&x.at,40),role:(x&&x.role)==='sales'?'sales':'kaizen',who:S(x&&x.who,100),act:S(x&&x.act,200),cmt:S(x&&x.cmt,5000)})):[];
+  let file=null;if(obj.file&&typeof obj.file.b64==='string'&&obj.file.b64.length<=12*1024*1024){try{file={name:S(obj.file.name,200)||'条件表',buf:b64ToAb(obj.file.b64)};}catch(e){file=null;}}
+  return {doc,opts,dis,ans,remark:S(obj.remark,10000),withApx:!!obj.withApx,kw:S(obj.kw,100),sw:S(obj.sw,100),cmt:S(obj.cmt,10000),hist,stage:obj.stage,file};
+}
+async function handleHandFile(file){
+  if(!file)return;ST.err='';
+  try{
+    if(file.size>40*1024*1024)throw new Error('ファイルが大きすぎます。');
+    const text=await file.text();let obj;try{obj=JSON.parse(text);}catch(e){throw new Error('引継ぎファイルとして読み込めませんでした（.jsonの内容が正しくありません）。');}
+    const H=sanitizeHand(obj);
+    const tmpOpts=Object.assign({},H.opts);if(!tmpOpts.todayManual)tmpOpts.today=todayISO();
+    try{analyze(H.doc,{type:tmpOpts.type,fee:tmpOpts.fee,revision:tmpOpts.revision,todayMs:msOf(tmpOpts.today)});}catch(e){throw new Error('引継ぎファイルの条件表の内容を読み取れませんでした。');}
+    if(ST.doc&&!confirm('現在の画面の内容は、読み込むファイルの内容で置き換わります。よろしいですか？'))return;
+    ST.doc=H.doc;ST.opts=tmpOpts;ST.dis=H.dis;ST.ans=H.ans;ST.remark=H.remark;ST.withApx=H.withApx;ST.kw=H.kw;ST.sw=H.sw;ST.cmt=H.cmt;ST.hist=H.hist;ST.stage=H.stage;
+    FILEB=H.file&&H.file.buf?{name:H.file.name,buf:H.file.buf}:null;
+    ST.role=H.stage==='handed'?'sales':'kaizen';ST.retOpen=false;ST.okng=false;ST.prev=null;
+    run();const c0=counts();ST.filter=(c0.ng+c0.warn)>0?'issues':'all';ST.open={};ST.keep={};ST.step=1;ST.tab='check';render();window.scrollTo(0,0);
+    live(H.stage==='handed'?'引継ぎファイルを読み込みました。営業部の画面です。':'差戻しファイルを読み込みました。事業改善部の画面です。');
+  }catch(e){ST.err=e.message||'読み込めませんでした。';render();}
+}
+
+// ============ 操作 ============
+function loadDoc(doc){
+  FILEB=null;if(!ST.role)ST.role='solo';
+  if(ST.an)ST.prev={ng:counts().ng,warn:counts().warn};
+  ST.doc=doc;ST.dis={};ST.keep={};ST.err='';ST.busy='';ST.open={};run();{const c0=counts();ST.filter=(c0.ng+c0.warn)>0?'issues':'all';}ST.step=2;ST.tab='check';render();window.scrollTo(0,0);live(`${doc.name}を読み込み、チェックしました。要修正${counts().ng}件、要確認${counts().warn}件です。`);
+}
+async function handleFile(file){
+  if(!file)return;ST.err='';ST.busy='読み込み中です…';render();
+  try{const doc=await readFile(file);loadDoc(doc);try{const buf=await file.arrayBuffer();if(buf.byteLength<=8*1024*1024)FILEB={name:file.name,buf};}catch(x){}}catch(e){ST.busy='';ST.err=e.message||'読み込めませんでした。別のファイルでお試しください。';render();}
+}
+function pickFile(){const i=document.createElement('input');i.type='file';i.accept='.docx,.docm,.xlsx,.xlsm,.csv,.txt,.pdf,.doc,.xls';i.onchange=()=>handleFile(i.files[0]);i.click();}
+const SAMPLE_NAME={bad:'サンプル条件表（指摘が出る例）',good:'サンプル条件表（指摘が少ない例）'};
+function resultText(){
+  const c=counts();let t=`【条件表チェック結果】\nファイル：${ST.doc?ST.doc.name:'（なし）'}／チェック日：${jpDate(todayISO())}\n${(ST.role==='kaizen'||ST.role==='sales')?'担当：事業改善部（条件表チェック）'+(ST.kw||'―')+'／営業部（チェックリスト対応）'+(ST.sw||'―')+'\n':''}・要修正 ${c.ng}件／要確認 ${c.warn}件／問題なし ${c.ok}件／対象外 ${c.na}件／ご自身で確認・入力 ${c.man}件\n`;
+  const lines=[];ITEMS.forEach(it=>{if(!ST.an)return;const r=ST.an.res[it.id];r.findings.forEach(f=>{if(f.sev==='info')return;lines.push(`・${it.id} ${SEV[f.sev]}${ST.dis[fkey(it.id,f)]?'（確認済み）':''}：${f.msg}${f.bi!=null?`［${ST.doc.blocks[f.bi].loc}］`:''}`);});});
+  t+=`\n＜ツールの指摘事項＞\n${lines.length?lines.join('\n'):'・なし'}\n\n＜チェックリストの回答＞\n`;
+  ITEMS.forEach(it=>{const e=effAns(it.id);t+=`・${it.id} ${e.v||'（未回答）'}${e.d.trim()?`（${e.d.trim().replace(/\n/g,' ')}）`:''}\n`;});
+  if(ST.remark.trim())t+=`\n＜備考＞\n${ST.remark.trim()}\n`;return t;
+}
+function csvText(){
+  const rows=[['項番','チェック項目','ツールの判定','依頼者の回答','詳細記入欄','指摘の内容','該当箇所','該当の記載','確認済み']];
+  ITEMS.forEach(it=>{const r=ST.an?ST.an.res[it.id]:{findings:[],st:''},e=effAns(it.id),st=ST.an?STAT[effSt(it.id)][0]:'';const base=[it.id,it.text,st,e.v,e.d.trim()];
+    const fs=r.findings.filter(f=>f.sev!=='info');if(!fs.length)rows.push([...base,'','','','']);else fs.forEach(f=>rows.push([...base,f.msg,f.bi!=null?ST.doc.blocks[f.bi].loc:'',f.text,ST.dis[fkey(it.id,f)]?'はい':'']));});
+  return rows.map(r=>r.map(csvQ).join(',')).join('\r\n');
+}
+async function copyOut(t){try{await navigator.clipboard.writeText(t);return true;}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy');}catch(x){}ta.remove();return ok;}}
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,d=t.dataset;
+  if(a==='tab'){ST.tab=d.t;render();window.scrollTo(0,0);return;}
+  if(a==='role'){ST.role=d.r;ST.err='';ST.step=ST.doc?ST.step:1;if(ST.role==='sales'&&ST.doc&&ST.step<1)ST.step=1;render();window.scrollTo(0,0);return;}
+  if(a==='roleReset'){ST.role='';ST.err='';render();window.scrollTo(0,0);return;}
+  if(a==='handoff'){await doHandoff();return;}
+  if(a==='copyHand'){const ok=await copyOut(handText());$('handMsg').textContent=ok?'連絡文をコピーしました。メール等に貼り付けてください。':'コピーできませんでした。';return;}
+  if(a==='saveCond'){if(FILEB)downloadBlob(new Blob([FILEB.buf]),FILEB.name);return;}
+  if(a==='retOpen'){ST.retOpen=true;render();return;}
+  if(a==='retClose'){ST.retOpen=false;render();return;}
+  if(a==='retGo'){await doReturn();return;}
+  if(a==='step'){const s=+d.s;if(s>1&&!ST.doc)return;if(ST.role==='kaizen'&&s>3)return;ST.step=s;ST.err='';render();window.scrollTo(0,0);return;}
+  if(a==='sample'){const k=d.k;loadDoc(Object.assign(sampleToDoc(buildSample(k,msOf(ST.opts.today)),SAMPLE_NAME[k]),{sample:true}));return;}
+  if(a==='saveSample'){downloadBlob(sampleDocx(buildSample(d.k,msOf(todayISO()))),SAMPLE_NAME[d.k]+'.docx');return;}
+  if(a==='replace'){pickFile();return;}
+  if(a==='pasteGo'){const txt=$('pasteText').value;if(txt.trim().length<10){ST.err='貼り付けた文章が短すぎます。条件表の文章を貼り付けてください。';render();return;}loadDoc(parseTextDoc(txt,'貼り付けた文章','paste'));return;}
+  if(a==='filter'){ST.filter=d.f;ST.keep={};renderKeep();return;}
+  if(a==='toggle'){const el=$('item-'+d.id);el.classList.toggle('open');const o=el.classList.contains('open');ST.open[d.id]=o;t.setAttribute('aria-expanded',o);saveState();return;}
+  if(a==='dismiss'){const f=ST.an.res[d.id].findings[+d.k];const key=fkey(d.id,f);if(ST.dis[key])delete ST.dis[key];else ST.dis[key]=true;ST.open[d.id]=true;ST.keep[d.id]=true;renderKeep();return;}
+  if(a==='jump'){const el=$('blk-'+d.bi);if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');}return;}
+  if(a==='goItem'||a==='goItem2'){ST.tab='check';ST.step=2;ST.filter='all';ST.open[d.id]=true;render();const el=$('item-'+d.id);if(el)el.scrollIntoView({block:'start'});return;}
+  if(a==='qaRel'){ST.tab='qa';ST.qa.rel=d.id;ST.qa.cat='all';ST.qa.q='';render();window.scrollTo(0,0);return;}
+  if(a==='qaClearRel'){ST.qa.rel='';render();return;}
+  if(a==='qaCat'){ST.qa.cat=d.c;render();return;}
+  if(a==='qaToggle'){const el=$('qa-'+d.id);el.classList.toggle('open');const o=el.classList.contains('open');ST.qa.open[d.id]=o;t.setAttribute('aria-expanded',o);saveState();return;}
+  if(a==='exportDocx'){if(ST.role==='sales'){ST.hist=(ST.hist||[]).concat([{at:new Date().toISOString(),role:'sales',who:ST.sw||'',act:'チェックリスト（Word）を出力',cmt:''}]);saveState();}downloadBlob(checklistDocx(checklistModel()),'条件表に関するチェックリスト_記入済み.docx');return;}
+  if(a==='print'){$('printArea').innerHTML=checklistHtml(checklistModel());window.print();return;}
+  if(a==='exportCsv'){downloadText(csvText(),'条件表チェック_指摘事項.csv');return;}
+  if(a==='copyText'){const ok=await copyOut(resultText());$('copyMsg').textContent=ok?'コピーしました。依頼文などに貼り付けてください。':'コピーできませんでした。ブラウザの設定をご確認ください。';return;}
+  if(a==='reset'){if(!confirm('入力内容をすべて消して、最初からやり直します。よろしいですか？'))return;try{sessionStorage.removeItem(SKEY);}catch(x){}ST={role:'',who:'',stage:'new',cmt:'',hist:[],hand:null,tab:'check',step:1,doc:null,opts:{type:'auto',fee:'auto',revision:'new',today:todayISO(),todayManual:false},an:null,ans:{},dis:{},keep:{},remark:'',withApx:false,filter:'all',open:{},qa:{q:'',cat:'all',rel:'',open:{}},prev:null,err:'',busy:''};render();window.scrollTo(0,0);return;}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='file'){handleFile(t.files[0]);t.value='';return;}
+  if(t.id==='hfile'||t.id==='hfile2'){handleHandFile(t.files[0]);t.value='';return;}
+  if(t.id==='okng'){ST.okng=t.checked;saveState();return;}
+  if(t.dataset.opt){const k=t.dataset.opt;ST.opts[k]=t.value;if(k==='today'){if(!t.value)ST.opts.today=todayISO();ST.opts.todayManual=!!t.value;}ST.pOpen=true;run();renderKeep();return;}
+  if(t.dataset.ans){const id=t.dataset.ans,e0=effAns(id);let v=t.dataset.v;if(t.type==='checkbox'&&!t.checked)v='';ST.ans[id]={v,d:e0.d,touched:true};renderKeep();return;}
+  if(t.id==='apx'){ST.withApx=t.checked;saveState();return;}
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.det){const id=t.dataset.det,e0=effAns(id);ST.ans[id]={v:e0.v,d:t.value,touched:true};const p=$('prog');if(p)p.textContent=progText();const box=$('it-'+id);if(box){const it=ITEM[id];box.classList.toggle('need',!!(e0.v&&needOf(it,e0.v)&&!t.value.trim()));}saveState();return;}
+  if(t.id==='remark'){ST.remark=t.value;saveState();return;}
+  if(t.id==='pname'){if(ST.role==='kaizen')ST.kw=t.value;else ST.sw=t.value;saveState();return;}
+  if(t.id==='cmt'){ST.cmt=t.value;saveState();return;}
+  if(t.id==='retc'){ST.retc=t.value;saveState();return;}
+  if(t.id==='qaq'){ST.qa.q=t.value;$('qalist').innerHTML=qaListHtml();saveState();return;}
+});
+document.addEventListener('toggle',e=>{if(e.target.tagName==='DETAILS'&&e.target.id==='premise')ST.pOpen=e.target.open;},true);
+// ドラッグ＆ドロップ
+document.addEventListener('dragover',e=>{const d=e.target.closest('#drop');if(d){e.preventDefault();d.classList.add('over');}});
+document.addEventListener('dragleave',e=>{const d=e.target.closest('#drop');if(d)d.classList.remove('over');});
+document.addEventListener('drop',e=>{const d=e.target.closest('#drop');if(d){e.preventDefault();d.classList.remove('over');handleFile(e.dataTransfer.files[0]);}else if(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files.length){e.preventDefault();}});
+document.addEventListener('dragover',e=>{if(e.dataTransfer&&e.dataTransfer.types&&[...e.dataTransfer.types].includes('Files'))e.preventDefault();});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.id==='drop'){e.preventDefault();const f=$('file');if(f)f.click();}});
+loadState();render();
+
+</script>
+</body>
+</html>
